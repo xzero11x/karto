@@ -4,7 +4,8 @@ import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import { Compass, Crosshair, Minus, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import {
   Bagis,
-  equipoLiviano,
+  capasRecortadas,
+  nivelEquipo,
   loadMapRuntime,
   WORKER_URL,
   MAP_THEMES,
@@ -244,7 +245,9 @@ function App() {
   const [seleccion, setSeleccion] = useState<Seleccion | null>(null);
   const [panel, setPanel] = useState(false);
   const [satelite, setSatelite] = useState(true);
-  const liviano = useMemo(() => equipoLiviano(), []);
+  const nivel = useMemo(() => nivelEquipo(), []);
+  const liviano = nivel === 'bajo';
+  const recorte = useMemo(() => capasRecortadas(nivel), [nivel]);
   const cargando = !mapa;
 
   // Marca del resultado de búsqueda, encima de todo.
@@ -287,7 +290,8 @@ function App() {
         mapa.addSource('app-satelite', {
           type: 'raster',
           tiles: [SATELITE],
-          tileSize: 256,
+          // Fuera de equipos potentes, teselas de 512: un cuarto de pedidos y de dibujos.
+          tileSize: nivel === 'alto' ? 256 : 512,
           maxzoom: 19,
           attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics',
         });
@@ -299,6 +303,7 @@ function App() {
       // Solo se toca lo que cambia: cada cambio vuelve a disparar styledata.
       const ver = (capa: string, visible: boolean) => {
         const v = visible ? 'visible' : 'none';
+        if (recorte.has(capa)) return;
         if (mapa.getLayer(capa) && (mapa.getLayoutProperty(capa, 'visibility') ?? 'visible') !== v)
           mapa.setLayoutProperty(capa, 'visibility', v);
       };
@@ -324,7 +329,7 @@ function App() {
     return () => {
       mapa.off('styledata', aplicar);
     };
-  }, [mapa, satelite, tema, vista, modo3d]);
+  }, [mapa, satelite, tema, vista, modo3d, nivel, recorte]);
 
   const ciudadDetallada = modo3d === 'ciudad';
   return (

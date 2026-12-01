@@ -38,3 +38,24 @@ export function resolucionMapa(nivel: NivelEquipo = nivelEquipo()): number {
   if (nivel === 'medio') return Math.min(dpr, 1.25);
   return Math.min(Math.max(dpr, 1.5), 2);
 }
+
+/**
+ * Capas que se apagan para ahorrar dibujo. Cada una suma llamadas de dibujo por cuadro y casi no
+ * se nota: sombras duplicadas, ejes de vía, bordes de usos del suelo y rótulos secundarios.
+ * En equipos bajos también se apagan los bordes de los edificios.
+ */
+export function capasRecortadas(nivel: NivelEquipo = nivelEquipo()): Set<string> {
+  if (nivel === 'alto') return new Set();
+  const medio = [
+    'bm-alturas-sombra',
+    'bm-edificios-sombra',
+    'bm-arboles-sombra',
+    'bm-vias-eje',
+    'bm-usos-borde',
+    'bm-manzanas-borde',
+    'bm-agua-texto-area',
+    'bm-terreno-texto',
+  ];
+  if (nivel === 'medio') return new Set(medio);
+  return new Set([...medio, 'bm-edificios-borde', 'bm-complemento-borde', 'bm-agregados-borde']);
+}

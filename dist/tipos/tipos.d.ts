@@ -45,7 +45,17 @@ export interface Ciudad {
     alturas?: {
         fuente: string;
         atribucion: string;
+        /** Cuántas alturas hay de cada tipo (lo escribe herramientas/teselas-extra.mjs). */
+        conteo?: {
+            estimada: number;
+            simulada: number;
+        };
     };
+    /**
+     * Carpeta con alturas y huellas complementarias cortadas en teselas vectoriales
+     * ({z}/{x}/{y}.pbf, capas «alturas» y «complemento»). Si falta, se leen los GeoJSON enteros.
+     */
+    teselasExtra?: string;
     /** Huellas complementarias de otras fuentes abiertas. */
     complemento?: {
         atribucion: string;

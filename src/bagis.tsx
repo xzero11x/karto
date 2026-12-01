@@ -6,7 +6,7 @@ import { Leyenda } from './componentes/leyenda';
 import { SelectorEstilo } from './componentes/selector-estilo';
 import { CIUDAD_POR_DEFECTO, DATOS_POR_DEFECTO, type Origen } from './config';
 import { useAlturas, useCiudad, useCorrecciones } from './datos';
-import { Mapa, type EstadoCiudad } from './mapa/mapa';
+import { Mapa, alturaDe, type EstadoCiudad } from './mapa/mapa';
 import { DEFAULT_THEME, type MapTheme } from './mapa/themes';
 import type { Modo3d, Seleccion, Vista } from './tipos';
 
@@ -87,7 +87,12 @@ export function Bagis({
   const mode3d = vista !== '2d';
 
   const ciudad = useCiudad(datos, ciudadId);
-  const alturas = useAlturas(datos, ciudadId, mode3d);
+  // Con teselas de alturas no hace falta leer el GeoJSON entero.
+  const alturas = useAlturas(
+    datos,
+    ciudadId,
+    mode3d && Boolean(ciudad.datos) && !ciudad.datos?.teselasExtra,
+  );
   const correcciones = useCorrecciones(datos, ciudadId);
   const origen = useMemo<Origen | null>(
     () => (ciudad.datos ? { datos, ciudad: ciudad.datos } : null),
@@ -98,11 +103,19 @@ export function Bagis({
   useEffect(() => {
     callbacks.current = { onSeleccion, onMapa };
   }, [onSeleccion, onMapa]);
+  const mapaRef = useRef<MapLibreMap | null>(null);
   const elegir = useCallback((s: Seleccion | null) => {
-    setSeleccion(s);
-    callbacks.current.onSeleccion?.(s);
+    // En 2D la tesela del edificio no trae altura: se completa con la de las teselas de alturas.
+    const extra =
+      s?.tabla === 'edificio' && s.propiedades.altura_m === undefined && mapaRef.current
+        ? alturaDe(mapaRef.current, s.id)
+        : undefined;
+    const t = extra && s ? { ...s, propiedades: { ...s.propiedades, ...extra } } : s;
+    setSeleccion(t);
+    callbacks.current.onSeleccion?.(t);
   }, []);
   const listo = useCallback((m: MapLibreMap | null) => {
+    mapaRef.current = m;
     setMapa(m);
     callbacks.current.onMapa?.(m);
   }, []);
@@ -122,23 +135,27 @@ export function Bagis({
   const conCiudad = Boolean(ciudad.datos?.ciudad3d) && modo3d === 'ciudad';
 
   const resumen = useMemo(() => {
+    const previo = ciudad.datos?.alturas?.conteo;
+    if (previo) return previo;
     const cuenta = { estimada: 0, simulada: 0 };
     for (const f of alturas.datos?.features ?? []) {
       const tipo = f.properties?.tipo as keyof typeof cuenta;
       if (tipo in cuenta) cuenta[tipo] += 1;
     }
     return cuenta;
-  }, [alturas.datos]);
+  }, [alturas.datos, ciudad.datos]);
 
   // En 2D la tesela del edificio no trae altura: se completa con la capa de alturas si ya se leyó.
   const fichaActual = useMemo(() => {
     if (seleccion?.tabla !== 'edificio' || seleccion.propiedades.altura_m !== undefined)
       return seleccion;
-    const altura = alturas.datos?.features.find((f) => f.properties?.id === seleccion.id);
+    const altura =
+      alturas.datos?.features.find((f) => f.properties?.id === seleccion.id)?.properties ??
+      (mapa ? alturaDe(mapa, seleccion.id) : undefined);
     return altura
-      ? { ...seleccion, propiedades: { ...seleccion.propiedades, ...altura.properties } }
+      ? { ...seleccion, propiedades: { ...seleccion.propiedades, ...altura } }
       : seleccion;
-  }, [seleccion, alturas.datos]);
+  }, [seleccion, alturas.datos, mapa]);
 
   return (
     <div

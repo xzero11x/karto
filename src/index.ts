@@ -9,7 +9,7 @@ export { DEFAULT_THEME, MAP_THEMES, THEME_NAMES, type MapTheme } from './mapa/th
 export { loadMapRuntime } from './mapa/runtime';
 export { CIUDAD_POR_DEFECTO, DATOS_POR_DEFECTO, dataUrl, WORKER_URL, type Origen } from './config';
 export { useCiudad } from './datos';
-export { equipoLiviano, resolucionMapa } from './equipo';
+export { capasRecortadas, equipoLiviano, nivelEquipo, resolucionMapa, type NivelEquipo } from './equipo';
 export type { Ciudad, Correcciones, Modo3d, Seleccion, Tabla, Vista } from './tipos';
 export type { EstadoCiudad } from './mapa/mapa';
 export { Leyenda } from './componentes/leyenda';

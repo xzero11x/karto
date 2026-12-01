@@ -11,8 +11,8 @@ import { WORKER_URL, dataUrl, type Origen } from '../config';
 import type { Correcciones, Modo3d, Seleccion, Tabla, Vista } from '../tipos';
 import { MAP_THEMES, type MapTheme } from './themes';
 import type { CityLayer, CityStats } from './ciudad/city-layer';
-import { buildStyle, SELECTABLE_LAYERS } from './style';
-import { nivelEquipo, resolucionMapa } from '../equipo';
+import { buildStyle, EXTRA, SELECTABLE_LAYERS } from './style';
+import { capasRecortadas, nivelEquipo, resolucionMapa, type NivelEquipo } from '../equipo';
 
 /** Id de la capa de la ciudad 3D (el módulo se descarga solo al pedir esa vista). */
 const CITY_LAYER = 'bm-ciudad-3d';
@@ -72,30 +72,51 @@ function pickAt(map: MapLibreMap, point: PointLike): Seleccion | null {
 
 /**
  * Mide los cuadros mientras el mapa se mueve. Si más de la mitad tarda más de 40 ms (menos de
- * 25 por segundo), baja la resolución un paso (hasta 0.85) y avisa para quitar sombras y peatones.
- * Quieto, el mapa no dibuja: no hay nada que medir ni que gastar.
+ * 25 por segundo), aligera un paso: primero apaga capas secundarias y sombras de la ciudad 3D,
+ * luego las de equipo bajo, y después baja la resolución hasta 0.85. Quieto, el mapa no dibuja:
+ * no hay nada que medir ni que gastar.
  */
-function vigilarCuadros(map: MapLibreMap, element: HTMLElement, aligerar: () => void) {
+function vigilarCuadros(
+  map: MapLibreMap,
+  element: HTMLElement,
+  aligerar: (nivel: NivelEquipo) => void,
+) {
   let anterior = 0;
   let cuadros = 0;
   let lentos = 0;
+  let paso = 0;
   map.on('render', () => {
     const ahora = performance.now();
-    const paso = ahora - anterior;
+    const intervalo = ahora - anterior;
     anterior = ahora;
-    if (!map.isMoving() || paso > 400) return;
+    if (!map.isMoving() || intervalo > 400) return;
     cuadros++;
-    if (paso > 40) lentos++;
+    if (intervalo > 40) lentos++;
     if (cuadros < 45) return;
     if (lentos / cuadros > 0.5) {
-      aligerar();
+      paso++;
+      if (paso === 1) aligerar('medio');
+      if (paso === 2) aligerar('bajo');
       const ratio = map.getPixelRatio();
       if (ratio > 0.85) map.setPixelRatio(Math.max(0.85, ratio - 0.25));
       element.dataset.resolucion = map.getPixelRatio().toFixed(2);
+      element.dataset.aligerado = String(paso);
     }
     cuadros = 0;
     lentos = 0;
   });
+}
+
+/** Propiedades de un edificio con altura, leídas de las teselas ya cargadas. */
+export function alturaDe(map: MapLibreMap, id: string): Record<string, unknown> | undefined {
+  const teselas = Boolean(map.getSource(EXTRA));
+  if (!teselas && !map.getSource('bm-alturas')) return undefined;
+  const filter = ['==', ['get', 'id'], id] as FilterSpecification;
+  const f = map.querySourceFeatures(teselas ? EXTRA : 'bm-alturas', {
+    filter,
+    ...(teselas ? { sourceLayer: 'alturas' } : {}),
+  })[0];
+  return f?.properties ?? undefined;
 }
 
 export interface MapaProps {
@@ -136,6 +157,8 @@ export function Mapa({
   const cityRef = useRef<CityLayer | null>(null);
   /** Ciudad 3D sin sombras ni peatones (equipo medio, o el mapa no llegó a 25 cuadros). */
   const bajaRef = useRef(false);
+  /** Capas apagadas por el nivel del equipo: nunca se vuelven a mostrar. */
+  const recorteRef = useRef<Set<string>>(new Set());
   const callbacks = useRef({ onSeleccion, onMapa, onFallo, onCiudad });
   const ciudadRef = useRef(false);
   // El mapa se crea una sola vez con los valores iniciales; luego el tema cambia solo la pintura.
@@ -201,9 +224,14 @@ export function Mapa({
         });
         mapRef.current = map;
         element.dataset.nivel = nivel;
-        vigilarCuadros(map, element, () => {
+        recorteRef.current = capasRecortadas(nivel);
+        vigilarCuadros(map, element, (nivelNuevo) => {
           bajaRef.current = true;
           cityRef.current?.setLow(true);
+          for (const capa of capasRecortadas(nivelNuevo)) {
+            recorteRef.current.add(capa);
+            if (map?.getLayer(capa)) map.setLayoutProperty(capa, 'visibility', 'none');
+          }
         });
         if (nivel !== 'alto') bajaRef.current = true;
         map.touchZoomRotate.disableRotation();
@@ -212,13 +240,15 @@ export function Mapa({
           .setAttribute('aria-label', `Mapa urbano de ${origenRef.current.ciudad.nombre}`);
         map.on('load', () => {
           if (disposed) return;
+          for (const capa of recorteRef.current)
+            if (map!.getLayer(capa)) map!.setLayoutProperty(capa, 'visibility', 'none');
           element.dataset.ready = 'true';
           setReady(true);
           callbacks.current.onMapa(map ?? null);
         });
         // Las huellas complementarias se leen en el worker de MapLibre cuando el mapa ya se ve.
         map.once('idle', () => {
-          if (!disposed && map?.getSource('bm-complemento') && ciudad.complemento)
+          if (!disposed && map?.getSource('bm-complemento')?.type === 'geojson' && ciudad.complemento)
             (map.getSource('bm-complemento') as GeoJSONSource).setData(
               dataUrl(`${ciudad.id}/complemento.geojson`, origenRef.current.datos),
             );
@@ -254,7 +284,11 @@ export function Mapa({
               void cityRef.current.pick(event.point.x, event.point.y).then((id) => {
                 callbacks.current.onSeleccion(
                   id
-                    ? { tabla: 'edificio', id, propiedades: { ...porIdRef.current.get(id), id } }
+                    ? {
+                        tabla: 'edificio',
+                        id,
+                        propiedades: { ...(porIdRef.current.get(id) ?? alturaDe(map!, id)), id },
+                      }
                     : pickAt(map!, event.point),
                 );
               });
@@ -353,15 +387,17 @@ export function Mapa({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (map && ready && alturas) (map.getSource('bm-alturas') as GeoJSONSource).setData(alturas);
+    const fuente = map?.getSource('bm-alturas');
+    if (ready && alturas && fuente?.type === 'geojson') (fuente as GeoJSONSource).setData(alturas);
   }, [alturas, ready]);
 
   // Huellas complementarias: si la app las pasa ya leídas, se usan esas (si no, el mapa las lee
   // en su worker al quedar quieto). Las marcadas como inexistentes se ocultan con un filtro.
   useEffect(() => {
     const map = mapRef.current;
-    if (map && ready && complemento)
-      (map.getSource('bm-complemento') as GeoJSONSource).setData(complemento);
+    const fuente = map?.getSource('bm-complemento');
+    if (ready && complemento && fuente?.type === 'geojson')
+      (fuente as GeoJSONSource).setData(complemento);
   }, [complemento, ready]);
   useEffect(() => {
     const map = mapRef.current;
@@ -423,20 +459,22 @@ export function Mapa({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
+    const ver = (capa: string, v: 'visible' | 'none') =>
+      map.setLayoutProperty(capa, 'visibility', recorteRef.current.has(capa) ? 'none' : v);
     for (const layer of CLASSIC_3D)
-      map.setLayoutProperty(layer, 'visibility', mode3d && !ciudad3d ? 'visible' : 'none');
+      ver(layer, mode3d && !ciudad3d ? 'visible' : 'none');
     // Las huellas complementarias se pisan con las casas de la ciudad 3D: ahí se ocultan.
-    map.setLayoutProperty('bm-complemento-3d', 'visibility', mode3d && !ciudad3d ? 'visible' : 'none');
-    map.setLayoutProperty('bm-agregados-3d', 'visibility', mode3d ? 'visible' : 'none');
+    ver('bm-complemento-3d', mode3d && !ciudad3d ? 'visible' : 'none');
+    ver('bm-agregados-3d', mode3d ? 'visible' : 'none');
     if (map.getLayer(CITY_LAYER))
-      map.setLayoutProperty(CITY_LAYER, 'visibility', ciudad3d ? 'visible' : 'none');
+      ver(CITY_LAYER, ciudad3d ? 'visible' : 'none');
     // En la ciudad 3D los árboles y la sombra corta de las huellas los dibuja la ciudad. En el plano
     // no van árboles: tapan calles y casas.
     for (const layer of ['bm-arboles', 'bm-arboles-sombra'])
       if (map.getLayer(layer))
-        map.setLayoutProperty(layer, 'visibility', mode3d && !ciudad3d ? 'visible' : 'none');
+        ver(layer, mode3d && !ciudad3d ? 'visible' : 'none');
     if (map.getLayer('bm-edificios-sombra'))
-      map.setLayoutProperty('bm-edificios-sombra', 'visibility', ciudad3d ? 'none' : 'visible');
+      ver('bm-edificios-sombra', ciudad3d ? 'none' : 'visible');
     if (ciudad3d) cityRef.current?.rise();
     if (map.getLayer('bm-lugares')) map.setLayerZoomRange('bm-lugares', ciudad3d ? 18.4 : 15.5, 24);
     if (map.getLayer('bm-lugares-texto'))

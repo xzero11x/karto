@@ -1,6 +1,10 @@
-import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
+import type {
+  ExpressionSpecification,
+  LayerSpecification,
+  StyleSpecification,
+} from 'maplibre-gl';
 import { MAP_THEMES, type MapTheme } from './themes';
-import { ATTRIBUTION, GLYPHS_URL, TILES_URL, type Origen } from '../config';
+import { ATTRIBUTION, GLYPHS_URL, TILES_URL, dataUrl, type Origen } from '../config';
 import { roofColorExpression } from './ciudad/palette';
 
 // Estilo cartográfico de bagis. Una sola fuente estructural: las PMTiles de
@@ -1092,15 +1096,39 @@ export const SELECTABLE_LAYERS: {
   { layer: 'bm-terreno', tabla: 'terreno' },
 ];
 
+/** Fuente de teselas con las capas «alturas» y «complemento» (si la ciudad las trae). */
+export const EXTRA = 'bm-extra';
+
 /** Estilo completo del mapa para un tema. Todas las líneas doblan y terminan en curva, sin puntas. */
 export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): StyleSpecification {
   const style = estiloBase(theme, origen);
+  // Alturas y huellas complementarias en teselas: el mapa pide solo las de la zona a la vista.
+  const extra = origen?.ciudad.teselasExtra;
+  const capaExtra: Record<string, string> = { 'bm-alturas': 'alturas', 'bm-complemento': 'complemento' };
+  if (extra) {
+    // Una sola fuente con las dos capas: cada tesela se descarga y se lee una vez.
+    const atribucion = Object.keys(capaExtra)
+      .map((id) => (style.sources[id] as { attribution?: string }).attribution)
+      .filter(Boolean)
+      .join(' · ');
+    for (const id of Object.keys(capaExtra)) delete style.sources[id];
+    style.sources[EXTRA] = {
+      type: 'vector',
+      tiles: [`${dataUrl(`${origen.ciudad.id}/${extra}`, origen.datos)}/{z}/{x}/{y}.pbf`],
+      minzoom: 15,
+      maxzoom: 16,
+      ...(atribucion ? { attribution: atribucion } : {}),
+    };
+  }
   return {
     ...style,
-    layers: style.layers.map((layer) =>
-      layer.type === 'line'
-        ? { ...layer, layout: { ...layer.layout, 'line-join': 'round', 'line-cap': 'round' } }
-        : layer,
-    ),
+    layers: style.layers.map((layer) => {
+      let l = layer;
+      if (extra && 'source' in l && typeof l.source === 'string' && capaExtra[l.source])
+        l = { ...l, source: EXTRA, 'source-layer': capaExtra[l.source] } as LayerSpecification;
+      return l.type === 'line'
+        ? { ...l, layout: { ...l.layout, 'line-join': 'round', 'line-cap': 'round' } }
+        : l;
+    }),
   };
 }

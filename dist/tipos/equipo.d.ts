@@ -8,3 +8,9 @@ export declare function equipoLiviano(): boolean;
  * los bordes salgan suaves.
  */
 export declare function resolucionMapa(nivel?: NivelEquipo): number;
+/**
+ * Capas que se apagan para ahorrar dibujo. Cada una suma llamadas de dibujo por cuadro y casi no
+ * se nota: sombras duplicadas, ejes de vía, bordes de usos del suelo y rótulos secundarios.
+ * En equipos bajos también se apagan los bordes de los edificios.
+ */
+export declare function capasRecortadas(nivel?: NivelEquipo): Set<string>;

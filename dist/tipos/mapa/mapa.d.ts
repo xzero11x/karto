@@ -9,6 +9,8 @@ export interface EstadoCiudad {
     estado: 'cargando' | 'lista' | 'error';
     stats?: CityStats;
 }
+/** Propiedades de un edificio con altura, leídas de las teselas ya cargadas. */
+export declare function alturaDe(map: MapLibreMap, id: string): Record<string, unknown> | undefined;
 export interface MapaProps {
     /** Dónde están los datos y qué ciudad se muestra (centro, límites, zoom, atribución). */
     origen: Origen;

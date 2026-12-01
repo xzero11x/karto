@@ -1014,8 +1014,9 @@ export class CityLayer implements CustomLayerInterface {
 
     if (this.pending.length) this.runPicks(gl, matrix);
 
-    // Animación (tráfico y viento) a ~30 fps mientras la ciudad esté a la vista.
-    const animating = (this.traffic && zoom >= 15) || now - this.riseStart < 1300;
+    // Solo se anima la subida de los edificios. El tráfico avanza en los cuadros que ya se dibujan
+    // al mover el mapa: quieto, el mapa no vuelve a dibujarse y no gasta GPU ni batería.
+    const animating = now - this.riseStart < 1300;
     if (animating && !document.hidden) {
       window.clearTimeout(this.animTimer);
       this.animTimer = window.setTimeout(() => this.map?.triggerRepaint(), 33);

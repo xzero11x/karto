@@ -391,10 +391,13 @@ export function Mapa({
       map.setLayoutProperty(layer, 'visibility', mode3d ? 'visible' : 'none');
     if (map.getLayer(CITY_LAYER))
       map.setLayoutProperty(CITY_LAYER, 'visibility', ciudad3d ? 'visible' : 'none');
-    // En la ciudad 3D los árboles y la sombra corta de las huellas los dibuja la ciudad.
-    for (const layer of ['bm-arboles', 'bm-arboles-sombra', 'bm-edificios-sombra'])
+    // En la ciudad 3D los árboles y la sombra corta de las huellas los dibuja la ciudad. En el plano
+    // no van árboles: tapan calles y casas.
+    for (const layer of ['bm-arboles', 'bm-arboles-sombra'])
       if (map.getLayer(layer))
-        map.setLayoutProperty(layer, 'visibility', ciudad3d ? 'none' : 'visible');
+        map.setLayoutProperty(layer, 'visibility', mode3d && !ciudad3d ? 'visible' : 'none');
+    if (map.getLayer('bm-edificios-sombra'))
+      map.setLayoutProperty('bm-edificios-sombra', 'visibility', ciudad3d ? 'none' : 'visible');
     if (ciudad3d) cityRef.current?.rise();
     if (map.getLayer('bm-lugares')) map.setLayerZoomRange('bm-lugares', ciudad3d ? 18.4 : 15.5, 24);
     if (map.getLayer('bm-lugares-texto'))

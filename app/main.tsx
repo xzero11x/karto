@@ -5,6 +5,8 @@ import { Compass, Crosshair, Minus, Plus, Search, SlidersHorizontal } from 'luci
 import {
   Bagis,
   equipoLiviano,
+  loadMapRuntime,
+  WORKER_URL,
   MAP_THEMES,
   THEME_NAMES,
   type MapTheme,
@@ -61,8 +63,52 @@ const SUELO = [
   'bm-usos', 'bm-usos-borde', 'bm-manzanas-borde', 'bm-agua-area',
 ];
 const HUELLAS = ['bm-edificios', 'bm-complemento', 'bm-agregados'];
-const SOMBRAS = ['bm-edificios-sombra', 'bm-arboles', 'bm-arboles-sombra'];
+const ARBOLES = ['bm-arboles', 'bm-arboles-sombra'];
 const TENUE = 0.12;
+
+// MapLibre (el código más pesado) se pide de inmediato, a la par que los datos de la ciudad.
+void loadMapRuntime(WORKER_URL(DATOS));
+
+// Lo que va pasando mientras el mapa se arma: siempre hay algo que cambia en pantalla.
+const PASOS = [
+  { desde: 0, texto: 'Abriendo el mapa de Bagua' },
+  { desde: 1800, texto: 'Trayendo calles y manzanas' },
+  { desde: 4500, texto: 'Ubicando edificios y lugares' },
+  { desde: 9000, texto: 'La conexión va lenta, ya casi está' },
+];
+
+/** Portada mientras el mapa carga. Se desvanece apenas el mapa está listo. */
+function Portada({ visible }: { visible: boolean }) {
+  const [paso, setPaso] = useState(0);
+  const [montada, setMontada] = useState(true);
+  useEffect(() => {
+    const relojes = PASOS.slice(1).map((p, i) => window.setTimeout(() => setPaso(i + 1), p.desde));
+    return () => relojes.forEach((r) => window.clearTimeout(r));
+  }, []);
+  useEffect(() => {
+    if (visible) return;
+    const r = window.setTimeout(() => setMontada(false), 320);
+    return () => window.clearTimeout(r);
+  }, [visible]);
+  if (!montada) return null;
+  return (
+    <div className="portada" data-saliendo={!visible} role="status" aria-live="polite">
+      <picture>
+        <source media="(max-width: 760px)" srcSet="./portada-movil.webp" />
+        <img src="./portada.webp" alt="" fetchPriority="high" decoding="async" />
+      </picture>
+      <div className="portada-aviso">
+        <img src="./icono-96.webp" alt="" width={40} height={40} />
+        <div>
+          <p className="portada-texto">{PASOS[paso]!.texto}</p>
+          <div className="portada-barra" aria-hidden="true">
+            <span style={{ transform: `scaleX(${(paso + 1) / (PASOS.length + 1)})` }} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const sinTildes = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -199,6 +245,7 @@ function App() {
   const [panel, setPanel] = useState(false);
   const [satelite, setSatelite] = useState(true);
   const liviano = useMemo(() => equipoLiviano(), []);
+  const cargando = !mapa;
 
   // Marca del resultado de búsqueda, encima de todo.
   useEffect(() => {
@@ -257,7 +304,9 @@ function App() {
       };
       ver('app-satelite', satelite);
       for (const capa of SUELO) ver(capa, !satelite);
-      for (const capa of SOMBRAS) ver(capa, !satelite && !(vista !== '2d' && modo3d === 'ciudad'));
+      const ciudad = vista !== '2d' && modo3d === 'ciudad';
+      ver('bm-edificios-sombra', !satelite && !ciudad);
+      for (const capa of ARBOLES) ver(capa, !satelite && vista !== '2d' && !ciudad);
       // Huellas casi transparentes para ver el techo real, pero se pueden seguir tocando.
       for (const capa of HUELLAS) {
         if (!mapa.getLayer(capa)) continue;
@@ -282,6 +331,7 @@ function App() {
     <div className="app" data-panel={panel ? 'abierto' : 'cerrado'}>
       <aside className="panel" aria-label="Panel de BAGIS">
         <header className="marca">
+          <img className="marca-icono" src="./icono-96.webp" alt="" width={44} height={44} />
           <h1>BAGIS</h1>
           <p>Mapa urbano de Bagua, Amazonas</p>
           <button
@@ -393,6 +443,7 @@ function App() {
           }}
           onMapa={setMapa}
         />
+        <Portada visible={cargando} />
         <div className="mandos" role="toolbar" aria-label="Navegación del mapa">
           <button type="button" aria-label="Acercar" disabled={!mapa} onClick={() => mapa?.zoomIn()}>
             <Plus size={18} />

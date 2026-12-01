@@ -66,7 +66,7 @@ input {
 
 .marca {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 12px;
 }
@@ -80,8 +80,17 @@ input {
   overflow-wrap: break-word;
   min-width: 0;
 }
+.marca-icono {
+  grid-row: 1 / span 2;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+}
+.marca h1 {
+  grid-column: 2;
+}
 .marca p {
-  grid-column: 1;
+  grid-column: 2;
   margin: 4px 0 0;
   font-size: 15px;
   color: var(--ink-soft);
@@ -89,7 +98,7 @@ input {
 .panel-alternar {
   display: none;
   grid-row: 1 / span 2;
-  grid-column: 2;
+  grid-column: 3;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
@@ -328,6 +337,74 @@ input {
 .lienzo {
   position: relative;
   min-width: 0;
+  isolation: isolate;
+}
+
+/* Portada mientras carga: la ciudad en maqueta y lo que va pasando. */
+.portada {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+  transition: opacity 300ms ease;
+}
+.portada[data-saliendo='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.portada picture,
+.portada picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.portada picture img {
+  object-fit: cover;
+  animation: acercar 8s ease-out both;
+}
+.portada-aviso {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px 12px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.portada-aviso img {
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+.portada-texto {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.portada-barra {
+  width: 240px;
+  max-width: 100%;
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: var(--pill);
+  background: var(--brand-soft);
+}
+.portada-barra span {
+  display: block;
+  height: 100%;
+  border-radius: var(--pill);
+  background: var(--brand);
+  transform-origin: left center;
+  transition: transform 600ms ease-out;
+}
+@keyframes acercar {
+  from {
+    transform: scale(1.08);
+  }
 }
 /* Controles propios de MapLibre también redondeados. */
 .lienzo .maplibregl-ctrl-attrib.maplibregl-compact,
@@ -431,6 +508,19 @@ button:disabled {
     right: auto;
     left: 0;
   }
+  .portada-aviso {
+    left: 16px;
+    right: 16px;
+    bottom: auto;
+    top: calc(16px + env(safe-area-inset-top));
+  }
+  .portada-barra {
+    width: 100%;
+  }
+  .portada-aviso > div {
+    flex: 1;
+    min-width: 0;
+  }
   .lienzo .bagis-height-notice {
     top: calc(12px + env(safe-area-inset-top));
     bottom: auto;
@@ -444,6 +534,7 @@ button:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .portada picture img,
   .detalle,
   .app[data-panel='abierto'] .panel-opciones {
     animation: none;
@@ -452,6 +543,10 @@ button:disabled {
   .temas button,
   .mandos button,
   .panel-alternar {
+    transition: none;
+  }
+  .portada,
+  .portada-barra span {
     transition: none;
   }
 }

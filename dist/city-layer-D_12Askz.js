@@ -1364,7 +1364,7 @@ var Q = 295 * Math.PI / 180, $ = (() => {
 			let t = this.map.getCenter(), [r, i] = J(t.lng, t.lat), s = Math.min(2400, Math.max(110, 260 * 2 ** (17 - n))), l = this.use("ground/main");
 			l.m("u_matrix", a), l.m("u_light", this.lightMatrix), l.f("u_shadow_on", 1), l.i("u_shadow", 0), l.f("u_eye", ...o), l.f("u_fog", c[0], c[1]), l.f("u_ground", r, i, s * 1.5), l.f("u_strength", .62 * (1 - .6 * this.theme.night)), e.activeTexture(e.TEXTURE0), e.bindTexture(e.TEXTURE_2D, this.shadow.tex), e.depthMask(!1), e.bindVertexArray(this.ground), e.drawArrays(e.TRIANGLES, 0, 6), e.depthMask(!0);
 		}
-		this.draw(e, "main", a, o, c, n), this.pending.length && this.runPicks(e, a), (this.traffic && n >= 15 || r - this.riseStart < 1300) && !document.hidden && (window.clearTimeout(this.animTimer), this.animTimer = window.setTimeout(() => this.map?.triggerRepaint(), 33));
+		this.draw(e, "main", a, o, c, n), this.pending.length && this.runPicks(e, a), r - this.riseStart < 1300 && !document.hidden && (window.clearTimeout(this.animTimer), this.animTimer = window.setTimeout(() => this.map?.triggerRepaint(), 33));
 	}
 	runPicks(e, t) {
 		let n = e.drawingBufferWidth, r = e.drawingBufferHeight;

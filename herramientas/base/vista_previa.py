@@ -1,7 +1,7 @@
 """Vista previa en PNG de la base, antes y después de corregir, a escala real (0,25 m/px).
 
 Rojo: parte de un edificio que cae en la vía. Corre con rasterio (imagen Docker de alturas):
-  docker run --rm -v <karto>:/k -w /k/herramientas/base --entrypoint python \\
+  docker run --rm -v <bagis>:/k -w /k/herramientas/base --entrypoint python \\
     bagua-webgis-heights:latest vista_previa.py salida_dir
 """
 import json

@@ -3,7 +3,7 @@ import { MAP_THEMES, type MapTheme } from './themes';
 import { ATTRIBUTION, GLYPHS_URL, TILES_URL, type Origen } from '../config';
 import { roofColorExpression } from './ciudad/palette';
 
-// Estilo cartográfico de karto. Una sola fuente estructural: las PMTiles de
+// Estilo cartográfico de bagis. Una sola fuente estructural: las PMTiles de
 // Overture 2026-09-23.1 servidas junto a los demás datos del mapa. Sin estilos ni mapas base externos.
 export const SOURCE = 'overture';
 
@@ -268,7 +268,7 @@ export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): Style
   return {
     version: 8,
     name: `BAGUA MASTER · Overture · ${MAP_THEMES[theme].label}`,
-    metadata: { 'karto:base': 'Overture Maps', 'karto:referencia-visual': MAP_THEMES[theme].label },
+    metadata: { 'bagis:base': 'Overture Maps', 'bagis:referencia-visual': MAP_THEMES[theme].label },
     // Luz fija al mapa: las caras conservan su sombreado al girar la vista.
     light: {
       anchor: 'map',

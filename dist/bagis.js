@@ -7,7 +7,7 @@ import * as b from "@radix-ui/react-dropdown-menu";
 function x({ ciudad: e, mapa: t, vista: n, onVista: r, modo3d: i, onModo3d: s }) {
 	let c = !t;
 	return /* @__PURE__ */ y("div", {
-		className: "karto-controls",
+		className: "bagis-controls",
 		role: "toolbar",
 		"aria-label": "Navegación del mapa",
 		children: [
@@ -28,7 +28,7 @@ function x({ ciudad: e, mapa: t, vista: n, onVista: r, modo3d: i, onModo3d: s })
 				children: /* @__PURE__ */ v(p, { size: 18 })
 			}),
 			/* @__PURE__ */ v("span", {
-				className: "karto-controls-sep",
+				className: "bagis-controls-sep",
 				"aria-hidden": "true"
 			}),
 			/* @__PURE__ */ v("button", {
@@ -67,12 +67,12 @@ function x({ ciudad: e, mapa: t, vista: n, onVista: r, modo3d: i, onModo3d: s })
 				children: /* @__PURE__ */ v(l, { size: 18 })
 			}),
 			/* @__PURE__ */ v("span", {
-				className: "karto-controls-sep",
+				className: "bagis-controls-sep",
 				"aria-hidden": "true"
 			}),
 			/* @__PURE__ */ y("button", {
 				type: "button",
-				className: "karto-controls-3d",
+				className: "bagis-controls-3d",
 				"aria-pressed": n === "2.5d",
 				"aria-label": "Vista 2.5D",
 				title: "Vista 2.5D · inclinación fija, se puede girar",
@@ -82,7 +82,7 @@ function x({ ciudad: e, mapa: t, vista: n, onVista: r, modo3d: i, onModo3d: s })
 			}),
 			/* @__PURE__ */ y("button", {
 				type: "button",
-				className: "karto-controls-3d",
+				className: "bagis-controls-3d",
 				"aria-pressed": n === "3d",
 				"aria-label": "Vista 3D libre",
 				title: "Vista 3D libre · clic derecho o Ctrl + arrastrar para girar e inclinar",
@@ -92,8 +92,8 @@ function x({ ciudad: e, mapa: t, vista: n, onVista: r, modo3d: i, onModo3d: s })
 			}),
 			e.ciudad3d && /* @__PURE__ */ y("button", {
 				type: "button",
-				className: "karto-controls-3d",
-				"data-testid": "karto-modo-ciudad",
+				className: "bagis-controls-3d",
+				"data-testid": "bagis-modo-ciudad",
 				"aria-pressed": i === "ciudad",
 				"aria-label": "Ciudad 3D detallada",
 				title: i === "ciudad" ? "Ciudad 3D detallada: techos, fachadas, árboles y suelo. Clic para volver a volúmenes simples" : "Ciudad 3D detallada: techos, fachadas, árboles y suelo",
@@ -163,10 +163,10 @@ function E(e, t) {
 function D({ seleccion: e, onCerrar: t }) {
 	let n = Object.entries(e.propiedades).filter(([e, t]) => e in C && t !== null && t !== "" && t !== void 0), r = e.propiedades.nombre;
 	return /* @__PURE__ */ y("aside", {
-		className: "karto-info",
+		className: "bagis-info",
 		"aria-label": S[e.tabla],
 		children: [/* @__PURE__ */ y("header", { children: [/* @__PURE__ */ y("div", { children: [/* @__PURE__ */ v("p", {
-			className: "karto-info-eyebrow",
+			className: "bagis-info-eyebrow",
 			children: S[e.tabla]
 		}), /* @__PURE__ */ v("h2", { children: typeof r == "string" && r ? r : "Sin nombre" })] }), /* @__PURE__ */ v("button", {
 			type: "button",
@@ -174,7 +174,7 @@ function D({ seleccion: e, onCerrar: t }) {
 			onClick: t,
 			children: /* @__PURE__ */ v(g, { size: 18 })
 		})] }), /* @__PURE__ */ y("dl", { children: [n.filter(([e]) => e !== "nombre").map(([e, t]) => /* @__PURE__ */ y("div", { children: [/* @__PURE__ */ v("dt", { children: C[e] }), /* @__PURE__ */ v("dd", { children: E(e, t) })] }, e)), /* @__PURE__ */ y("div", { children: [/* @__PURE__ */ v("dt", { children: "Identificador" }), /* @__PURE__ */ v("dd", {
-			className: "karto-info-id",
+			className: "bagis-info-id",
 			children: e.id
 		})] })] })]
 	});
@@ -779,16 +779,16 @@ function oe({ tema: e, vista: t, ciudad3d: n }) {
 		}
 	];
 	return /* @__PURE__ */ y("details", {
-		className: "karto-legend",
-		"data-testid": "karto-leyenda",
+		className: "bagis-legend",
+		"data-testid": "bagis-leyenda",
 		children: [/* @__PURE__ */ v("summary", { children: "Leyenda" }), /* @__PURE__ */ y("div", {
-			className: "karto-legend-body",
+			className: "bagis-legend-body",
 			children: [a.map((e) => /* @__PURE__ */ y("section", { children: [/* @__PURE__ */ v("h3", { children: e.title }), /* @__PURE__ */ v("ul", { children: e.items.map((e) => /* @__PURE__ */ y("li", { children: [/* @__PURE__ */ v("span", {
-				className: `karto-legend-swatch karto-legend-${e.shape ?? "area"}`,
+				className: `bagis-legend-swatch bagis-legend-${e.shape ?? "area"}`,
 				style: { background: e.color },
 				"aria-hidden": "true"
 			}), e.label] }, e.label)) })] }, e.title)), t !== "2d" && n && /* @__PURE__ */ v("p", {
-				className: "karto-legend-note",
+				className: "bagis-legend-note",
 				children: "Techos y paredes según el Censo 2017 (INEI) para las viviendas urbanas de Bagua: calamina o fibrocemento 67 %, concreto 29 %; ladrillo 49 %, adobe 45 %, quincha 4 %. Una y dos plantas. Árboles por satélite (Meta y WRI). Calles sin pavimentar, plazas, parques, estadio y canchas según OpenStreetMap; el resto del suelo varía por sector. La casa concreta, los postes, las bancas, las señales y los vehículos son representativos, no un levantamiento."
 			})]
 		})]
@@ -797,7 +797,7 @@ function oe({ tema: e, vista: t, ciudad3d: n }) {
 // src/componentes/selector-estilo.tsx
 function se({ tema: e, onCambio: t }) {
 	return /* @__PURE__ */ y(b.Root, { children: [/* @__PURE__ */ y(b.Trigger, {
-		className: "karto-style-trigger",
+		className: "bagis-style-trigger",
 		"aria-label": `Estilo del mapa: ${F[e].label}`,
 		children: [
 			/* @__PURE__ */ v(d, {
@@ -811,43 +811,43 @@ function se({ tema: e, onCambio: t }) {
 			})
 		]
 	}), /* @__PURE__ */ v(b.Portal, { children: /* @__PURE__ */ y(b.Content, {
-		className: "karto-style-menu",
+		className: "bagis-style-menu",
 		align: "start",
 		sideOffset: 8,
 		collisionPadding: 12,
 		children: [
 			/* @__PURE__ */ v(b.Label, {
-				className: "karto-style-label",
+				className: "bagis-style-label",
 				children: "Apariencia del mapa"
 			}),
 			/* @__PURE__ */ v(b.RadioGroup, {
 				value: e,
 				onValueChange: (e) => t(e),
 				children: ie.map((e) => /* @__PURE__ */ y(b.RadioItem, {
-					className: "karto-style-option",
+					className: "bagis-style-option",
 					value: e,
 					children: [
 						/* @__PURE__ */ v("span", {
-							className: `karto-style-swatch karto-swatch-${e}`,
+							className: `bagis-style-swatch bagis-swatch-${e}`,
 							"aria-hidden": "true"
 						}),
 						/* @__PURE__ */ v("span", { children: F[e].label }),
 						/* @__PURE__ */ v(b.ItemIndicator, {
-							className: "karto-style-check",
+							className: "bagis-style-check",
 							children: /* @__PURE__ */ v(s, { size: 16 })
 						})
 					]
 				}, e))
 			}),
 			/* @__PURE__ */ v("p", {
-				className: "karto-style-note",
+				className: "bagis-style-note",
 				children: "Overture Maps · cambia solo la apariencia"
 			})
 		]
 	}) })] });
 }
 // src/config.ts
-var ce = "/karto/", le = "bagua";
+var ce = "/bagis/", le = "bagua";
 function I(e, t = ce) {
 	let n = t.endsWith("/") ? t : `${t}/`;
 	return new URL(`${n}${e}`, window.location.href).toString();
@@ -2607,8 +2607,8 @@ function Lt(e = "positron", t) {
 		version: 8,
 		name: `BAGUA MASTER · Overture · ${F[e].label}`,
 		metadata: {
-			"karto:base": "Overture Maps",
-			"karto:referencia-visual": F[e].label
+			"bagis:base": "Overture Maps",
+			"bagis:referencia-visual": F[e].label
 		},
 		light: {
 			anchor: "map",
@@ -3874,7 +3874,7 @@ function Gt({ origen: e, seleccion: a, vista: o, tema: s, modo3d: c, alturas: l,
 			}), n.on("idle", () => {
 				n && (e.dataset.zoom = n.getZoom().toFixed(2), e.dataset.pitch = n.getPitch().toFixed(0));
 			}), n.on("error", (e) => {
-				!t && !n?.loaded() && x.current.onFallo(), console.warn("karto:", e.error?.message);
+				!t && !n?.loaded() && x.current.onFallo(), console.warn("bagis:", e.error?.message);
 			}), n.on("click", (e) => {
 				n && (S.current && b.current && !n.queryRenderedFeatures(e.point, { layers: Vt.filter((e) => n.getLayer(e)) })[0] ? b.current.pick(e.point.x, e.point.y).then((t) => {
 					x.current.onSeleccion(t ? {
@@ -4025,7 +4025,7 @@ function Gt({ origen: e, seleccion: a, vista: o, tema: s, modo3d: c, alturas: l,
 		O
 	]), /* @__PURE__ */ v("div", {
 		ref: _,
-		className: "karto-map",
+		className: "bagis-map",
 		"data-testid": "mapa",
 		"data-ready": "false",
 		"data-theme": s,
@@ -4033,7 +4033,7 @@ function Gt({ origen: e, seleccion: a, vista: o, tema: s, modo3d: c, alturas: l,
 		"data-modo3d": E ? "ciudad" : "clasico"
 	});
 }
-// src/karto.tsx
+// src/bagis.tsx
 function Kt({ datos: a = ce, ciudad: o = le, temaInicial: s = ae, tema: c, onTema: l, vistaInicial: u = "2d", vista: d, onVista: f, modo3dInicial: p = "clasico", modo3d: m, onModo3d: h, leyenda: g = !0, controles: b = !0, selectorTema: S = !0, ficha: C = !0, alturasModeladas: w = !0, onSeleccion: T, onMapa: E, children: O, className: k }) {
 	let [A, j] = i(null), [M, ee] = i(null), [te, ne] = i(s), [N, re] = i(u), [ie, P] = i(w), [F, I] = i(!1), [ue, de] = i(p), [L, fe] = i(null), R = c ?? te, z = d ?? N, B = m ?? ue, V = z !== "2d", H = pe(a, o), U = me(a, o, V), _e = he(a, o), W = ge(a, o), G = n(() => H.datos ? {
 		datos: a,
@@ -4080,7 +4080,7 @@ function Kt({ datos: a = ce, ciudad: o = le, temaInicial: s = ae, tema: c, onTem
 		} : M;
 	}, [M, U.datos]);
 	return /* @__PURE__ */ y("div", {
-		className: `karto${k ? ` ${k}` : ""}`,
+		className: `bagis${k ? ` ${k}` : ""}`,
 		"aria-label": `Mapa urbano de ${H.datos?.nombre ?? ""}`,
 		children: [
 			G && /* @__PURE__ */ v(Gt, {
@@ -4116,16 +4116,16 @@ function Kt({ datos: a = ce, ciudad: o = le, temaInicial: s = ae, tema: c, onTem
 				ciudad3d: we
 			}),
 			V && /* @__PURE__ */ y("details", {
-				className: "karto-height-notice",
+				className: "bagis-height-notice",
 				children: [
 					/* @__PURE__ */ y("summary", { children: [z === "3d" ? "Vista 3D libre" : "Vista 2.5D", " · alturas"] }),
 					z === "3d" && /* @__PURE__ */ v("span", {
-						className: "karto-height-observed",
+						className: "bagis-height-observed",
 						children: "Gira e inclina con clic derecho o Ctrl + arrastrar; en pantalla táctil, con dos dedos."
 					}),
 					we && /* @__PURE__ */ v("span", {
-						className: "karto-height-observed",
-						"data-testid": "karto-estado-ciudad",
+						className: "bagis-height-observed",
+						"data-testid": "bagis-estado-ciudad",
 						children: L?.estado === "error" ? "No se pudo armar la ciudad 3D. Los volúmenes simples siguen disponibles." : L?.estado === "lista" && L.stats ? `Ciudad 3D: ${L.stats.edificios.toLocaleString("es-PE")} edificios, ${L.stats.arboles.toLocaleString("es-PE")} árboles por satélite y ${L.stats.vehiculos} vehículos de ejemplo` : "Armando la ciudad 3D…"
 					}),
 					U.error ? /* @__PURE__ */ y(_, { children: [
@@ -4137,7 +4137,7 @@ function Kt({ datos: a = ce, ciudad: o = le, temaInicial: s = ae, tema: c, onTem
 							children: "Reintentar"
 						})
 					] }) : U.cargando ? "Cargando alturas…" : /* @__PURE__ */ y(_, { children: [/* @__PURE__ */ y("span", {
-						className: "karto-height-observed",
+						className: "bagis-height-observed",
 						children: [
 							H.datos?.alturas?.fuente ?? "Observadas",
 							":",
@@ -4145,7 +4145,7 @@ function Kt({ datos: a = ce, ciudad: o = le, temaInicial: s = ae, tema: c, onTem
 							Te.estimada.toLocaleString("es-PE")
 						]
 					}), /* @__PURE__ */ y("label", {
-						className: "karto-height-simulated",
+						className: "bagis-height-simulated",
 						children: [
 							/* @__PURE__ */ v("input", {
 								type: "checkbox",
@@ -4159,7 +4159,7 @@ function Kt({ datos: a = ce, ciudad: o = le, temaInicial: s = ae, tema: c, onTem
 				]
 			}),
 			(F || H.error) && /* @__PURE__ */ y("div", {
-				className: "karto-failure",
+				className: "bagis-failure",
 				role: "alert",
 				children: [
 					"No se pudo cargar la cartografía de «",
@@ -4178,4 +4178,4 @@ function Kt({ datos: a = ce, ciudad: o = le, temaInicial: s = ae, tema: c, onTem
 		]
 	});
 }
-export { le as CIUDAD_POR_DEFECTO, ce as DATOS_POR_DEFECTO, ae as DEFAULT_THEME, Kt as Karto, oe as Leyenda, F as MAP_THEMES, Gt as Mapa, Rt as SELECTABLE_LAYERS, Z as SOURCE, ie as THEME_NAMES, L as WORKER_URL, Lt as buildStyle, I as dataUrl, _e as loadMapRuntime, pe as useCiudad };
+export { Kt as Bagis, le as CIUDAD_POR_DEFECTO, ce as DATOS_POR_DEFECTO, ae as DEFAULT_THEME, oe as Leyenda, F as MAP_THEMES, Gt as Mapa, Rt as SELECTABLE_LAYERS, Z as SOURCE, ie as THEME_NAMES, L as WORKER_URL, Lt as buildStyle, I as dataUrl, _e as loadMapRuntime, pe as useCiudad };

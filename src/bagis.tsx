@@ -10,8 +10,8 @@ import { Mapa, type EstadoCiudad } from './mapa/mapa';
 import { DEFAULT_THEME, type MapTheme } from './mapa/themes';
 import type { Modo3d, Seleccion, Vista } from './tipos';
 
-export interface KartoProps {
-  /** URL base de los datos (por defecto /karto/, la que publica el plugin `karto/vite`). */
+export interface BagisProps {
+  /** URL base de los datos (por defecto /bagis/, la que publica el plugin `bagis/vite`). */
   datos?: string;
   /** Carpeta de la ciudad dentro de los datos (por defecto bagua). */
   ciudad?: string;
@@ -51,7 +51,7 @@ export interface KartoProps {
 }
 
 // Mapa urbano completo: temas, vistas 2D / 2.5D / 3D, alturas, ficha y controles.
-export function Karto({
+export function Bagis({
   datos = DATOS_POR_DEFECTO,
   ciudad: ciudadId = CIUDAD_POR_DEFECTO,
   temaInicial = DEFAULT_THEME,
@@ -72,7 +72,7 @@ export function Karto({
   onMapa,
   children,
   className,
-}: KartoProps) {
+}: BagisProps) {
   const [mapa, setMapa] = useState<MapLibreMap | null>(null);
   const [seleccion, setSeleccion] = useState<Seleccion | null>(null);
   const [temaPropio, setTemaPropio] = useState<MapTheme>(temaInicial);
@@ -143,7 +143,7 @@ export function Karto({
 
   return (
     <div
-      className={`karto${className ? ` ${className}` : ''}`}
+      className={`bagis${className ? ` ${className}` : ''}`}
       aria-label={`Mapa urbano de ${ciudad.datos?.nombre ?? ''}`}
     >
       {origen && (
@@ -177,15 +177,15 @@ export function Karto({
       {selectorTema && <SelectorEstilo tema={tema} onCambio={cambiarTema} />}
       {leyenda && <Leyenda tema={tema} vista={vista} ciudad3d={conCiudad} />}
       {mode3d && (
-        <details className="karto-height-notice">
+        <details className="bagis-height-notice">
           <summary>{vista === '3d' ? 'Vista 3D libre' : 'Vista 2.5D'} · alturas</summary>
           {vista === '3d' && (
-            <span className="karto-height-observed">
+            <span className="bagis-height-observed">
               Gira e inclina con clic derecho o Ctrl + arrastrar; en pantalla táctil, con dos dedos.
             </span>
           )}
           {conCiudad && (
-            <span className="karto-height-observed" data-testid="karto-estado-ciudad">
+            <span className="bagis-height-observed" data-testid="bagis-estado-ciudad">
               {estadoCiudad?.estado === 'error'
                 ? 'No se pudo armar la ciudad 3D. Los volúmenes simples siguen disponibles.'
                 : estadoCiudad?.estado === 'lista' && estadoCiudad.stats
@@ -204,11 +204,11 @@ export function Karto({
             'Cargando alturas…'
           ) : (
             <>
-              <span className="karto-height-observed">
+              <span className="bagis-height-observed">
                 {ciudad.datos?.alturas?.fuente ?? 'Observadas'}:{' '}
                 {resumen.estimada.toLocaleString('es-PE')}
               </span>
-              <label className="karto-height-simulated">
+              <label className="bagis-height-simulated">
                 <input
                   type="checkbox"
                   checked={mostrarSimuladas}
@@ -221,7 +221,7 @@ export function Karto({
         </details>
       )}
       {(fallo || ciudad.error) && (
-        <div className="karto-failure" role="alert">
+        <div className="bagis-failure" role="alert">
           No se pudo cargar la cartografía de «{ciudadId}». Revisa que los datos estén publicados en{' '}
           {datos}.
         </div>

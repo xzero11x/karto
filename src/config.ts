@@ -1,14 +1,14 @@
-// Configuración de karto. Los datos se sirven como archivos estáticos bajo una URL base
-// (por defecto /karto/, la publica el plugin `karto/vite`):
+// Configuración de bagis. Los datos se sirven como archivos estáticos bajo una URL base
+// (por defecto /bagis/, la publica el plugin `bagis/vite`):
 //
-//   /karto/maplibre-gl-worker.mjs   worker de MapLibre (versión instalada)
-//   /karto/fuentes/…                tipografías compartidas por todas las ciudades
-//   /karto/<ciudad>/ciudad.json     centro, límites, zoom y atribución de la ciudad
-//   /karto/<ciudad>/teselas.pmtiles alturas.geojson, complemento.geojson, correcciones.json
+//   /bagis/maplibre-gl-worker.mjs   worker de MapLibre (versión instalada)
+//   /bagis/fuentes/…                tipografías compartidas por todas las ciudades
+//   /bagis/<ciudad>/ciudad.json     centro, límites, zoom y atribución de la ciudad
+//   /bagis/<ciudad>/teselas.pmtiles alturas.geojson, complemento.geojson, correcciones.json
 import type { Ciudad } from './tipos';
 
 /** URL base por defecto de los datos. */
-export const DATOS_POR_DEFECTO = '/karto/';
+export const DATOS_POR_DEFECTO = '/bagis/';
 /** Ciudad por defecto. */
 export const CIUDAD_POR_DEFECTO = 'bagua';
 

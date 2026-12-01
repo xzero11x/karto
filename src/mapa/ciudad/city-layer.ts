@@ -317,7 +317,7 @@ export class CityLayer implements CustomLayerInterface {
 
   constructor(origin: readonly [number, number]) {
     setOrigin(origin);
-    // Worker embebido: funciona igual al instalar karto como dependencia.
+    // Worker embebido: funciona igual al instalar bagis como dependencia.
     this.worker = new CityWorker();
     this.worker.onmessage = (event: MessageEvent) => {
       try {

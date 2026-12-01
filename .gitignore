@@ -4,3 +4,5 @@ node_modules/
 herramientas/base/vista/
 __pycache__/
 datos-fuente/*/privado/
+dist-app/
+app/public/buscar.json

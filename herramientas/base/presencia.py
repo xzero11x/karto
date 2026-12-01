@@ -4,7 +4,7 @@ Vectoriza las celdas con presencia >= 0,5 de los recortes (bandas building_heigh
 building_presence, EPSG:32717) y guarda polígonos con su presencia y altura medias. Se usa para
 completar lotes sin huella solo donde el satélite confirma una construcción.
 Corre con rasterio (imagen Docker de alturas):
-  docker run --rm -v <recortes>:/r -v <karto>:/k -w /k/herramientas/base --entrypoint python \\
+  docker run --rm -v <recortes>:/r -v <bagis>:/k -w /k/herramientas/base --entrypoint python \\
     bagua-webgis-heights:latest presencia.py /r bagua
 """
 import glob

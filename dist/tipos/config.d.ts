@@ -1,6 +1,6 @@
 import type { Ciudad } from './tipos';
 /** URL base por defecto de los datos. */
-export declare const DATOS_POR_DEFECTO = "/karto/";
+export declare const DATOS_POR_DEFECTO = "/bagis/";
 /** Ciudad por defecto. */
 export declare const CIUDAD_POR_DEFECTO = "bagua";
 /** URL absoluta (MapLibre y PMTiles la necesitan completa) de un archivo bajo la base de datos. */

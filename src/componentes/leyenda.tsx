@@ -56,9 +56,9 @@ export function Leyenda({
     },
   ];
   return (
-    <details className="karto-legend" data-testid="karto-leyenda">
+    <details className="bagis-legend" data-testid="bagis-leyenda">
       <summary>Leyenda</summary>
-      <div className="karto-legend-body">
+      <div className="bagis-legend-body">
         {groups.map((group) => (
           <section key={group.title}>
             <h3>{group.title}</h3>
@@ -66,7 +66,7 @@ export function Leyenda({
               {group.items.map((item) => (
                 <li key={item.label}>
                   <span
-                    className={`karto-legend-swatch karto-legend-${item.shape ?? 'area'}`}
+                    className={`bagis-legend-swatch bagis-legend-${item.shape ?? 'area'}`}
                     style={{ background: item.color }}
                     aria-hidden="true"
                   />
@@ -77,7 +77,7 @@ export function Leyenda({
           </section>
         ))}
         {view !== '2d' && ciudad3d && (
-          <p className="karto-legend-note">
+          <p className="bagis-legend-note">
             Techos y paredes según el Censo 2017 (INEI) para las viviendas urbanas de Bagua:
             calamina o fibrocemento 67 %, concreto 29 %; ladrillo 49 %, adobe 45 %, quincha 4 %. Una
             y dos plantas. Árboles por satélite (Meta y WRI). Calles sin pavimentar, plazas,

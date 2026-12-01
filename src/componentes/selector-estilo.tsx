@@ -12,7 +12,7 @@ export function SelectorEstilo({
   return (
     <Menu.Root>
       <Menu.Trigger
-        className="karto-style-trigger"
+        className="bagis-style-trigger"
         aria-label={`Estilo del mapa: ${MAP_THEMES[tema].label}`}
       >
         <Layers size={16} aria-hidden="true" />
@@ -21,24 +21,24 @@ export function SelectorEstilo({
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content
-          className="karto-style-menu"
+          className="bagis-style-menu"
           align="start"
           sideOffset={8}
           collisionPadding={12}
         >
-          <Menu.Label className="karto-style-label">Apariencia del mapa</Menu.Label>
+          <Menu.Label className="bagis-style-label">Apariencia del mapa</Menu.Label>
           <Menu.RadioGroup value={tema} onValueChange={(value) => onCambio(value as MapTheme)}>
             {THEME_NAMES.map((name) => (
-              <Menu.RadioItem className="karto-style-option" key={name} value={name}>
-                <span className={`karto-style-swatch karto-swatch-${name}`} aria-hidden="true" />
+              <Menu.RadioItem className="bagis-style-option" key={name} value={name}>
+                <span className={`bagis-style-swatch bagis-swatch-${name}`} aria-hidden="true" />
                 <span>{MAP_THEMES[name].label}</span>
-                <Menu.ItemIndicator className="karto-style-check">
+                <Menu.ItemIndicator className="bagis-style-check">
                   <Check size={16} />
                 </Menu.ItemIndicator>
               </Menu.RadioItem>
             ))}
           </Menu.RadioGroup>
-          <p className="karto-style-note">Overture Maps · cambia solo la apariencia</p>
+          <p className="bagis-style-note">Overture Maps · cambia solo la apariencia</p>
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>

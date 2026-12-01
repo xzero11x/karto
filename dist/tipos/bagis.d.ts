@@ -2,8 +2,8 @@ import { type ReactNode } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { type MapTheme } from './mapa/themes';
 import type { Modo3d, Seleccion, Vista } from './tipos';
-export interface KartoProps {
-    /** URL base de los datos (por defecto /karto/, la que publica el plugin `karto/vite`). */
+export interface BagisProps {
+    /** URL base de los datos (por defecto /bagis/, la que publica el plugin `bagis/vite`). */
     datos?: string;
     /** Carpeta de la ciudad dentro de los datos (por defecto bagua). */
     ciudad?: string;
@@ -41,4 +41,4 @@ export interface KartoProps {
     children?: ReactNode;
     className?: string;
 }
-export declare function Karto({ datos, ciudad: ciudadId, temaInicial, tema: temaControlado, onTema, vistaInicial, vista: vistaControlada, onVista, modo3dInicial, modo3d: modo3dControlado, onModo3d, leyenda, controles, selectorTema, ficha: conFicha, alturasModeladas, onSeleccion, onMapa, children, className, }: KartoProps): import("react").JSX.Element;
+export declare function Bagis({ datos, ciudad: ciudadId, temaInicial, tema: temaControlado, onTema, vistaInicial, vista: vistaControlada, onVista, modo3dInicial, modo3d: modo3dControlado, onModo3d, leyenda, controles, selectorTema, ficha: conFicha, alturasModeladas, onSeleccion, onMapa, children, className, }: BagisProps): import("react").JSX.Element;

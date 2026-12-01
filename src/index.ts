@@ -1,8 +1,8 @@
-// karto: mapa urbano con temas, vistas 2D / 2.5D / 3D y alturas de edificios.
+// bagis: mapa urbano con temas, vistas 2D / 2.5D / 3D y alturas de edificios.
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './estilos.css';
 
-export { Karto, type KartoProps } from './karto';
+export { Bagis, type BagisProps } from './bagis';
 export { Mapa, type MapaProps } from './mapa/mapa';
 export { buildStyle, SELECTABLE_LAYERS, SOURCE } from './mapa/style';
 export { DEFAULT_THEME, MAP_THEMES, THEME_NAMES, type MapTheme } from './mapa/themes';

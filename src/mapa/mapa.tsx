@@ -13,7 +13,7 @@ import { MAP_THEMES, type MapTheme } from './themes';
 import { CITY_LAYER, CityLayer, type CityStats } from './ciudad/city-layer';
 import { buildStyle, SELECTABLE_LAYERS } from './style';
 
-// Visor MapLibre de karto: teselas PMTiles propias, temas, 2D / 2.5D / 3D y alturas.
+// Visor MapLibre de bagis: teselas PMTiles propias, temas, 2D / 2.5D / 3D y alturas.
 // Los id de capa (bm-*) son estables: quien use el mapa puede añadir capas antes de 'bm-calles-texto'.
 
 /** Cámara recordada mientras la pestaña siga abierta (no persiste al recargar). */
@@ -192,7 +192,7 @@ export function Mapa({
         });
         map.on('error', (event) => {
           if (!disposed && !map?.loaded()) callbacks.current.onFallo();
-          console.warn('karto:', event.error?.message);
+          console.warn('bagis:', event.error?.message);
         });
         map.on('click', (event) => {
           if (!map) return;
@@ -398,7 +398,7 @@ export function Mapa({
   return (
     <div
       ref={container}
-      className="karto-map"
+      className="bagis-map"
       data-testid="mapa"
       data-ready="false"
       data-theme={tema}

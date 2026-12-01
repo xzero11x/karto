@@ -21,7 +21,7 @@ export function Controles({
 }) {
   const off = !mapa;
   return (
-    <div className="karto-controls" role="toolbar" aria-label="Navegación del mapa">
+    <div className="bagis-controls" role="toolbar" aria-label="Navegación del mapa">
       <button
         type="button"
         aria-label="Acercar"
@@ -40,7 +40,7 @@ export function Controles({
       >
         <Minus size={18} />
       </button>
-      <span className="karto-controls-sep" aria-hidden="true" />
+      <span className="bagis-controls-sep" aria-hidden="true" />
       <button
         type="button"
         aria-label={`Centrar en ${ciudad.nombre}`}
@@ -70,10 +70,10 @@ export function Controles({
       >
         <Compass size={18} />
       </button>
-      <span className="karto-controls-sep" aria-hidden="true" />
+      <span className="bagis-controls-sep" aria-hidden="true" />
       <button
         type="button"
-        className="karto-controls-3d"
+        className="bagis-controls-3d"
         aria-pressed={vista === '2.5d'}
         aria-label="Vista 2.5D"
         title="Vista 2.5D · inclinación fija, se puede girar"
@@ -85,7 +85,7 @@ export function Controles({
       </button>
       <button
         type="button"
-        className="karto-controls-3d"
+        className="bagis-controls-3d"
         aria-pressed={vista === '3d'}
         aria-label="Vista 3D libre"
         title="Vista 3D libre · clic derecho o Ctrl + arrastrar para girar e inclinar"
@@ -98,8 +98,8 @@ export function Controles({
       {ciudad.ciudad3d && (
         <button
           type="button"
-          className="karto-controls-3d"
-          data-testid="karto-modo-ciudad"
+          className="bagis-controls-3d"
+          data-testid="bagis-modo-ciudad"
           aria-pressed={modo3d === 'ciudad'}
           aria-label="Ciudad 3D detallada"
           title={

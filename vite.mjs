@@ -1,5 +1,5 @@
-// Plugin de Vite para karto: publica los datos del mapa y el worker de MapLibre bajo una URL base
-// (por defecto /karto/). En desarrollo los sirve desde el paquete (con soporte de rangos HTTP, que
+// Plugin de Vite para bagis: publica los datos del mapa y el worker de MapLibre bajo una URL base
+// (por defecto /bagis/). En desarrollo los sirve desde el paquete (con soporte de rangos HTTP, que
 // PMTiles necesita); al compilar los copia a la carpeta de salida.
 import {
   copyFileSync,
@@ -25,7 +25,7 @@ const TIPOS = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-/** Worker de la versión de MapLibre instalada en el proyecto (o, si no, la de karto). */
+/** Worker de la versión de MapLibre instalada en el proyecto (o, si no, la de bagis). */
 export function rutaWorker(root = process.cwd()) {
   for (const desde of [path.join(root, 'package.json'), fileURLToPath(import.meta.url)]) {
     try {
@@ -34,7 +34,7 @@ export function rutaWorker(root = process.cwd()) {
       // se intenta con el siguiente
     }
   }
-  throw new Error('karto: no se encontró maplibre-gl. Instálalo: npm install maplibre-gl');
+  throw new Error('bagis: no se encontró maplibre-gl. Instálalo: npm install maplibre-gl');
 }
 
 /** Ciudades disponibles en el paquete (carpetas de datos con ciudad.json). */
@@ -49,7 +49,7 @@ export function copiarDatos(destino, { ciudades, root } = {}) {
   cpSync(path.join(DATOS, 'fuentes'), path.join(destino, 'fuentes'), { recursive: true });
   for (const c of elegidas) {
     if (!existsSync(path.join(DATOS, c, 'ciudad.json')))
-      throw new Error(`karto: la ciudad «${c}» no existe en ${DATOS}`);
+      throw new Error(`bagis: la ciudad «${c}» no existe en ${DATOS}`);
     cpSync(path.join(DATOS, c), path.join(destino, c), { recursive: true });
   }
   copyFileSync(rutaWorker(root), path.join(destino, WORKER));
@@ -82,14 +82,14 @@ function servir(req, res, archivo) {
 
 /**
  * @param {{ base?: string; ciudades?: string[] }} [opciones]
- *   base: URL donde se publican los datos (por defecto /karto/; debe coincidir con la prop `datos`).
+ *   base: URL donde se publican los datos (por defecto /bagis/; debe coincidir con la prop `datos`).
  *   ciudades: ciudades a incluir en la compilación (por defecto todas).
  */
-export function karto({ base = '/karto/', ciudades } = {}) {
+export function bagis({ base = '/bagis/', ciudades } = {}) {
   const prefijo = `/${base.replace(/^\/+|\/+$/g, '')}/`;
   let config;
   return {
-    name: 'karto',
+    name: 'bagis',
     configResolved(c) {
       config = c;
     },
@@ -113,4 +113,4 @@ export function karto({ base = '/karto/', ciudades } = {}) {
   };
 }
 
-export default karto;
+export default bagis;

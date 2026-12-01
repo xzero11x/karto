@@ -19,6 +19,8 @@ const WORKER = 'maplibre-gl-worker.mjs';
 const TIPOS = {
   '.pmtiles': 'application/octet-stream',
   '.pbf': 'application/x-protobuf',
+  // Teselas, tipografías y ciudad 3D ya comprimidas con gzip (herramientas/teselas-estaticas.mjs).
+  '.bin': 'application/x-protobuf',
   '.json': 'application/json',
   '.geojson': 'application/geo+json',
   '.mjs': 'text/javascript',
@@ -60,6 +62,7 @@ function servir(req, res, archivo) {
   const { size } = statSync(archivo);
   const tipo = TIPOS[path.extname(archivo)] ?? 'application/octet-stream';
   res.setHeader('Content-Type', tipo);
+  if (path.extname(archivo) === '.bin') res.setHeader('Content-Encoding', 'gzip');
   res.setHeader('Accept-Ranges', 'bytes');
   res.setHeader('Cache-Control', 'no-cache');
   const rango = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');

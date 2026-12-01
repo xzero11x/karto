@@ -28,7 +28,9 @@ export const TILES_URL = (o?: Origen) =>
   o
     ? `pmtiles://${dataUrl(`${o.ciudad.id}/teselas.pmtiles`, o.datos)}?v=${o.ciudad.revisionTeselas}`
     : `pmtiles://${dataUrl(`${CIUDAD_POR_DEFECTO}/teselas.pmtiles`)}`;
-export const GLYPHS_URL = (o?: Origen) => `${dataUrl('fuentes', o?.datos)}/{fontstack}/{range}.pbf`;
+/** Tipografías del mapa: .bin comprimido con gzip si la ciudad trae teselas sueltas, si no .pbf. */
+export const GLYPHS_URL = (o?: Origen) =>
+  `${dataUrl('fuentes', o?.datos)}/{fontstack}/{range}.${o?.ciudad.teselas ? 'bin' : 'pbf'}`;
 export const WORKER_URL = (datos?: string) => dataUrl('maplibre-gl-worker.mjs', datos);
 export const ATTRIBUTION = (o?: Origen) =>
   o?.ciudad.atribucion ??

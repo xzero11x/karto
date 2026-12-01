@@ -246,7 +246,6 @@ function App() {
   const [panel, setPanel] = useState(false);
   const [satelite, setSatelite] = useState(true);
   const nivel = useMemo(() => nivelEquipo(), []);
-  const liviano = nivel === 'bajo';
   const recorte = useMemo(() => capasRecortadas(nivel), [nivel]);
   const cargando = !mapa;
 
@@ -292,7 +291,8 @@ function App() {
           tiles: [SATELITE],
           // Fuera de equipos potentes, teselas de 512: un cuarto de pedidos y de dibujos.
           tileSize: nivel === 'alto' ? 256 : 512,
-          maxzoom: 19,
+          // En Bagua Esri solo tiene foto hasta el zoom 17; más cerca devuelve un relleno blanco.
+          maxzoom: 17,
           attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics',
         });
         mapa.addLayer(
@@ -380,16 +380,12 @@ function App() {
               <input
                 type="checkbox"
                 checked={ciudadDetallada}
-                disabled={liviano}
                 onChange={(ev) => {
                   setModo3d(ev.target.checked ? 'ciudad' : 'clasico');
                   if (ev.target.checked && vista === '2d') setVista('3d');
                 }}
               />
-              <span>
-                Ciudad detallada, con techos, árboles y tráfico
-                {liviano && <small>Este equipo tiene poca memoria para dibujarla.</small>}
-              </span>
+              <span>Ciudad detallada, con techos, árboles y tráfico</span>
             </label>
           </section>
 

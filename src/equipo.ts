@@ -1,6 +1,6 @@
 // Presupuesto de dibujo según el equipo. Tres niveles:
-//   bajo  2 GB o menos, o 2 núcleos: resolución 1, sin suavizado de bordes y sin la ciudad 3D.
-//   medio 4 GB o menos, 4 núcleos o pantalla táctil: resolución hasta 1.25 y ciudad 3D sin sombras.
+//   bajo  2 GB o menos: resolución 1, sin suavizado de bordes, ciudad 3D sin sombras ni peatones.
+//   medio 4 GB o menos o pantalla táctil: resolución hasta 1.25 y ciudad 3D sin sombras.
 //   alto  el resto: resolución 1.5 a 2 y ciudad 3D completa.
 // Además el mapa mide los cuadros al moverse y baja la calidad si no llega a ~25 por segundo.
 
@@ -14,15 +14,16 @@ const memoria = () =>
 
 export function nivelEquipo(): NivelEquipo {
   if (typeof navigator === 'undefined') return 'alto';
+  // Solo cuenta la memoria que informa el navegador: Safari (iPhone) y Brave disfrazan los
+  // núcleos y un iPhone moderno quedaría como equipo bajo. Sin dato, pantalla táctil = medio.
   const gb = memoria();
-  const nucleos = navigator.hardwareConcurrency ?? 8;
-  if ((gb !== undefined && gb <= 2) || nucleos <= 2) return 'bajo';
+  if (gb !== undefined && gb <= 2) return 'bajo';
   const tactil = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
-  if ((gb !== undefined && gb <= 4) || nucleos <= 4 || tactil) return 'medio';
+  if ((gb !== undefined && gb <= 4) || tactil) return 'medio';
   return 'alto';
 }
 
-/** true en equipos de 2 GB o menos (sin la ciudad 3D detallada). */
+/** true en equipos de 2 GB o menos. */
 export function equipoLiviano(): boolean {
   return nivelEquipo() === 'bajo';
 }

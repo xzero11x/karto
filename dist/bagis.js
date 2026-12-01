@@ -763,7 +763,7 @@ function P(e, t = ie) {
 	let n = t.endsWith("/") ? t : `${t}/`;
 	return new URL(`${n}${e}`, window.location.href).toString();
 }
-var oe = (e) => e ? `pmtiles://${P(`${e.ciudad.id}/teselas.pmtiles`, e.datos)}?v=${e.ciudad.revisionTeselas}` : `pmtiles://${P(`${ae}/teselas.pmtiles`)}`, se = (e) => `${P("fuentes", e?.datos)}/{fontstack}/{range}.pbf`, F = (e) => P("maplibre-gl-worker.mjs", e), ce = (e) => e?.ciudad.atribucion ?? "© <a href=\"https://overturemaps.org\" target=\"_blank\" rel=\"noreferrer\">Overture Maps Foundation</a> · © OpenStreetMap (ODbL)", I = /* @__PURE__ */ new Map();
+var oe = (e) => e ? `pmtiles://${P(`${e.ciudad.id}/teselas.pmtiles`, e.datos)}?v=${e.ciudad.revisionTeselas}` : `pmtiles://${P(`${ae}/teselas.pmtiles`)}`, se = (e) => `${P("fuentes", e?.datos)}/{fontstack}/{range}.${e?.ciudad.teselas ? "bin" : "pbf"}`, F = (e) => P("maplibre-gl-worker.mjs", e), ce = (e) => e?.ciudad.atribucion ?? "© <a href=\"https://overturemaps.org\" target=\"_blank\" rel=\"noreferrer\">Overture Maps Foundation</a> · © OpenStreetMap (ODbL)", I = /* @__PURE__ */ new Map();
 function le(e) {
 	return I.has(e) || I.set(e, fetch(e).then((t) => {
 		if (!t.ok) throw Error(`No se pudo leer ${e}`);
@@ -806,7 +806,12 @@ function L(e, t = !0) {
 var R = (e, t, n) => P(`${t}/${n}`, e), ue = (e, t) => L(R(e, t, "ciudad.json")), de = (e, t, n) => L(R(e, t, "alturas.geojson"), n), fe = (e, t) => L(R(e, t, "correcciones.json")), z = !1, pe = !1;
 async function B(e) {
 	let [t, n] = await Promise.all([import("maplibre-gl"), import("pmtiles")]);
-	return pe ||= (t.setWorkerUrl(e), !0), z ||= (t.addProtocol("pmtiles", new n.Protocol().tile), !0), t;
+	if (!pe) {
+		t.setWorkerUrl(e);
+		let n = typeof navigator > "u" ? 4 : navigator.hardwareConcurrency || 4;
+		t.setWorkerCount(Math.min(3, Math.max(2, Math.floor(n / 2)))), pe = !0;
+	}
+	return z ||= (t.addProtocol("pmtiles", new n.Protocol().tile), !0), t;
 }
 // src/mapa/style.ts
 var V = "overture", H = (e, t, n) => [
@@ -2327,13 +2332,19 @@ function Oe(e = "positron", t) {
 	let n = Te(e, t), r = t?.ciudad.teselasExtra, i = {
 		"bm-alturas": "alturas",
 		"bm-complemento": "complemento"
-	};
-	if (r) {
+	}, a = t?.ciudad.teselas;
+	if (a && (n.sources[V] = {
+		type: "vector",
+		tiles: [`${P(`${t.ciudad.id}/${a.carpeta}`, t.datos)}/{z}/{x}/{y}.bin?v=${t.ciudad.revisionTeselas ?? ""}`],
+		minzoom: a.minzoom,
+		maxzoom: a.maxzoom,
+		attribution: ce(t)
+	}), r) {
 		let e = Object.keys(i).map((e) => n.sources[e].attribution).filter(Boolean).join(" · ");
 		for (let e of Object.keys(i)) delete n.sources[e];
 		n.sources[De] = {
 			type: "vector",
-			tiles: [`${P(`${t.ciudad.id}/${r}`, t.datos)}/{z}/{x}/{y}.pbf`],
+			tiles: [`${P(`${t.ciudad.id}/${r}`, t.datos)}/{z}/{x}/{y}.bin`],
 			minzoom: 15,
 			maxzoom: 16,
 			...e ? { attribution: e } : {}
@@ -2362,10 +2373,10 @@ function Oe(e = "positron", t) {
 var ke = () => typeof navigator > "u" ? void 0 : navigator.deviceMemory;
 function Q() {
 	if (typeof navigator > "u") return "alto";
-	let e = ke(), t = navigator.hardwareConcurrency ?? 8;
-	if (e !== void 0 && e <= 2 || t <= 2) return "bajo";
-	let n = typeof matchMedia < "u" && matchMedia("(pointer: coarse)").matches;
-	return e !== void 0 && e <= 4 || t <= 4 || n ? "medio" : "alto";
+	let e = ke();
+	if (e !== void 0 && e <= 2) return "bajo";
+	let t = typeof matchMedia < "u" && matchMedia("(pointer: coarse)").matches;
+	return e !== void 0 && e <= 4 || t ? "medio" : "alto";
 }
 function Ae() {
 	return Q() === "bajo";
@@ -2410,7 +2421,7 @@ var Ne = "bm-ciudad-3d", Pe = [
 ], Re = {
 	"2d": [0, 0],
 	"2.5d": [58, 58],
-	"3d": [0, 85]
+	"3d": [0, 75]
 };
 function ze(e, t) {
 	let n = Ee.filter((t) => e.getLayer(t.layer)), r = e.queryRenderedFeatures(t, { layers: n.map((e) => e.layer) });
@@ -2428,7 +2439,7 @@ function Be(e, t, n) {
 	let r = 0, i = 0, a = 0, o = 0;
 	e.on("render", () => {
 		let s = performance.now(), c = s - r;
-		if (r = s, !(!e.isMoving() || c > 400) && (i++, c > 40 && a++, !(i < 45))) {
+		if (r = s, !(!e.isMoving() || c > 400) && (i++, c > 40 && a++, !(i < 30))) {
 			if (a / i > .5) {
 				o++, o === 1 && n("medio"), o === 2 && n("bajo");
 				let r = e.getPixelRatio();
@@ -2487,7 +2498,7 @@ function He({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 				pitch: l?.pitch ?? 0,
 				minZoom: i.zoom.minimo,
 				maxZoom: i.zoom.maximo,
-				maxPitch: 85,
+				maxPitch: 75,
 				maxBounds: [[a - .01, o - .01], [s + .01, c + .01]],
 				attributionControl: { compact: !0 },
 				dragRotate: !1,
@@ -2499,7 +2510,7 @@ function He({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 			}), v.current = n, e.dataset.nivel = u, S.current = Me(u), Be(n, e, (e) => {
 				b.current = !0, y.current?.setLow(!0);
 				for (let t of Me(e)) S.current.add(t), n?.getLayer(t) && n.setLayoutProperty(t, "visibility", "none");
-			}), u !== "alto" && (b.current = !0), n.touchZoomRotate.disableRotation(), n.getCanvas().setAttribute("aria-label", `Mapa urbano de ${w.current.ciudad.nombre}`), n.on("load", () => {
+			}), u !== "alto" && (b.current = !0, n.setSourceTileLodParams(3, 2)), n.touchZoomRotate.disableRotation(), n.getCanvas().setAttribute("aria-label", `Mapa urbano de ${w.current.ciudad.nombre}`), n.on("load", () => {
 				if (!t) {
 					for (let e of S.current) n.getLayer(e) && n.setLayoutProperty(e, "visibility", "none");
 					e.dataset.ready = "true", te(!0), C.current.onMapa(n ?? null);
@@ -2553,7 +2564,7 @@ function He({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 						stats: e
 					}), n.onError = () => C.current.onCiudad?.({ estado: "error" }), t.addLayer(n, "bm-complemento-seleccion"), t.setLayoutProperty(Ne, "visibility", "none"), b.current && n.setLow(!0), y.current = n, ne(!0);
 				}
-				y.current.load(P(`${e.ciudad.id}/ciudad3d.json`, e.datos));
+				y.current.load(P(`${e.ciudad.id}/${e.ciudad.ciudad3dArchivo ?? "ciudad3d.json"}`, e.datos));
 			}
 		}).catch(() => C.current.onCiudad?.({ estado: "error" })), () => {
 			n = !1;
@@ -2672,7 +2683,7 @@ function He({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 		for (let n of ["bm-arboles", "bm-arboles-sombra"]) e.getLayer(n) && t(n, E && !O ? "visible" : "none");
 		e.getLayer("bm-edificios-sombra") && t("bm-edificios-sombra", O ? "none" : "visible"), O && y.current?.rise(), e.getLayer("bm-lugares") && e.setLayerZoomRange("bm-lugares", O ? 18.4 : 15.5, 24), e.getLayer("bm-lugares-texto") && e.setLayerZoomRange("bm-lugares-texto", O ? 18.4 : 16, 24), E ? (e.dragRotate.enable(), e.touchZoomRotate.enableRotation(), e.touchPitch.enable()) : (e.dragRotate.disable(), e.touchZoomRotate.disableRotation(), e.touchPitch.disable());
 		let [r, i] = Re[n], a = n === "3d" ? Math.max(e.getPitch(), 68) : r;
-		e.setMinPitch(0), e.setMaxPitch(85), e.easeTo({
+		e.setMinPitch(0), e.setMaxPitch(75), e.easeTo({
 			pitch: a,
 			bearing: E ? e.getBearing() || -20 : 0,
 			zoom: E ? Math.max(16.2, e.getZoom()) : e.getZoom(),

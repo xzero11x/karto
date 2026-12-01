@@ -1105,6 +1105,17 @@ export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): Style
   // Alturas y huellas complementarias en teselas: el mapa pide solo las de la zona a la vista.
   const extra = origen?.ciudad.teselasExtra;
   const capaExtra: Record<string, string> = { 'bm-alturas': 'alturas', 'bm-complemento': 'complemento' };
+  const sueltas = origen?.ciudad.teselas;
+  if (sueltas)
+    style.sources[SOURCE] = {
+      type: 'vector',
+      tiles: [
+        `${dataUrl(`${origen.ciudad.id}/${sueltas.carpeta}`, origen.datos)}/{z}/{x}/{y}.bin?v=${origen.ciudad.revisionTeselas ?? ''}`,
+      ],
+      minzoom: sueltas.minzoom,
+      maxzoom: sueltas.maxzoom,
+      attribution: ATTRIBUTION(origen),
+    };
   if (extra) {
     // Una sola fuente con las dos capas: cada tesela se descarga y se lee una vez.
     const atribucion = Object.keys(capaExtra)
@@ -1114,7 +1125,7 @@ export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): Style
     for (const id of Object.keys(capaExtra)) delete style.sources[id];
     style.sources[EXTRA] = {
       type: 'vector',
-      tiles: [`${dataUrl(`${origen.ciudad.id}/${extra}`, origen.datos)}/{z}/{x}/{y}.pbf`],
+      tiles: [`${dataUrl(`${origen.ciudad.id}/${extra}`, origen.datos)}/{z}/{x}/{y}.bin`],
       minzoom: 15,
       maxzoom: 16,
       ...(atribucion ? { attribution: atribucion } : {}),

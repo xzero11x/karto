@@ -11,6 +11,7 @@ export interface Origen {
     ciudad: Ciudad;
 }
 export declare const TILES_URL: (o?: Origen) => string;
+/** Tipografías del mapa: .bin comprimido con gzip si la ciudad trae teselas sueltas, si no .pbf. */
 export declare const GLYPHS_URL: (o?: Origen) => string;
 export declare const WORKER_URL: (datos?: string) => string;
 export declare const ATTRIBUTION: (o?: Origen) => string;

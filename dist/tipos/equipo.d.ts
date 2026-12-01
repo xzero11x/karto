@@ -1,6 +1,6 @@
 export type NivelEquipo = 'bajo' | 'medio' | 'alto';
 export declare function nivelEquipo(): NivelEquipo;
-/** true en equipos de 2 GB o menos (sin la ciudad 3D detallada). */
+/** true en equipos de 2 GB o menos. */
 export declare function equipoLiviano(): boolean;
 /**
  * Resolución de dibujo. En equipos modestos se baja (la pantalla completa cuesta 4 a 9 veces más

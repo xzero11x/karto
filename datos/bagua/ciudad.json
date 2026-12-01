@@ -52,5 +52,11 @@
     -78.53169,
     -5.63914
   ],
-  "teselasExtra": "extra"
+  "teselasExtra": "extra",
+  "teselas": {
+    "carpeta": "teselas",
+    "minzoom": 12,
+    "maxzoom": 16
+  },
+  "ciudad3dArchivo": "ciudad3d.bin"
 }

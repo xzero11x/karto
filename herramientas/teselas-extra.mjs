@@ -1,5 +1,5 @@
 // Corta alturas.geojson y complemento.geojson de cada ciudad en teselas vectoriales
-// (datos/<ciudad>/extra/{z}/{x}/{y}.pbf, zooms 15 a 16). El mapa pide solo las teselas a la vista
+// (datos/<ciudad>/extra/{z}/{x}/{y}.bin comprimidas con gzip, zooms 15 a 16). El mapa pide solo las teselas a la vista
 // y las lee en su worker: no hay que descargar ni leer 11 MB de GeoJSON en el hilo principal.
 // También guarda en ciudad.json cuántas alturas hay de cada tipo.
 //
@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 
@@ -63,7 +64,7 @@ for (let z = ZMIN; z <= ZMAX; z++)
       const buf = vtpbf.fromGeojsonVt(layers, { version: 2, extent: 4096 });
       const ruta = path.join(salida, String(z), String(x));
       mkdirSync(ruta, { recursive: true });
-      writeFileSync(path.join(ruta, `${y}.pbf`), buf);
+      writeFileSync(path.join(ruta, `${y}.bin`), gzipSync(buf, { level: 9 }));
       archivos++;
       bytes += buf.length;
     }

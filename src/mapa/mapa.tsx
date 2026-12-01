@@ -54,7 +54,7 @@ const CLASSIC_3D = [
 const PITCH: Record<Vista, readonly [number, number]> = {
   '2d': [0, 0],
   '2.5d': [58, 58],
-  '3d': [0, 85],
+  '3d': [0, 75],
 };
 
 /** Elemento seleccionable más prioritario bajo un punto de pantalla. */
@@ -92,7 +92,7 @@ function vigilarCuadros(
     if (!map.isMoving() || intervalo > 400) return;
     cuadros++;
     if (intervalo > 40) lentos++;
-    if (cuadros < 45) return;
+    if (cuadros < 30) return;
     if (lentos / cuadros > 0.5) {
       paso++;
       if (paso === 1) aligerar('medio');
@@ -206,7 +206,7 @@ export function Mapa({
           pitch: previa?.pitch ?? 0,
           minZoom: ciudad.zoom.minimo,
           maxZoom: ciudad.zoom.maximo,
-          maxPitch: 85,
+          maxPitch: 75,
           maxBounds: [
             [w - 0.01, s - 0.01],
             [e + 0.01, n + 0.01],
@@ -233,7 +233,11 @@ export function Mapa({
             if (map?.getLayer(capa)) map.setLayoutProperty(capa, 'visibility', 'none');
           }
         });
-        if (nivel !== 'alto') bajaRef.current = true;
+        if (nivel !== 'alto') {
+          bajaRef.current = true;
+          // Menos teselas hacia el horizonte con la vista inclinada.
+          map.setSourceTileLodParams(3, 2);
+        }
         map.touchZoomRotate.disableRotation();
         map
           .getCanvas()
@@ -340,7 +344,9 @@ export function Mapa({
           cityRef.current = city;
           setCiudadLista(true);
         }
-        cityRef.current.load(dataUrl(`${origen.ciudad.id}/ciudad3d.json`, origen.datos));
+        cityRef.current.load(
+          dataUrl(`${origen.ciudad.id}/${origen.ciudad.ciudad3dArchivo ?? 'ciudad3d.json'}`, origen.datos),
+        );
       })
       .catch(() => callbacks.current.onCiudad?.({ estado: 'error' }));
     return () => {
@@ -492,7 +498,7 @@ export function Mapa({
     const target = vista === '3d' ? Math.max(map.getPitch(), 68) : minPitch;
     // Se amplía el margen de inclinación, se anima la cámara y al terminar se fija el de la vista.
     map.setMinPitch(0);
-    map.setMaxPitch(85);
+    map.setMaxPitch(75);
     map.easeTo({
       pitch: target,
       // Entrada en perspectiva con un giro leve; si ya se giró el mapa, se respeta.

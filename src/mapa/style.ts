@@ -251,6 +251,19 @@ const placeColor = (P: Colors): ExpressionSpecification => [
 ];
 
 /** Estilo completo del mapa; `origen` indica dónde están las teselas y las fuentes de la ciudad. */
+/**
+ * Altura dibujada: Bagua es de casas bajas. Las alturas modeladas llegan a un piso (3,2 m) y las
+ * demás a dos pisos (6,5 m), aunque el dato diga más.
+ */
+const ALTURA_REAL: ExpressionSpecification = [
+  'min',
+  ['to-number', ['get', 'altura_m'], 3],
+  ['match', ['get', 'tipo'], 'simulada', 3.2, 6.5],
+];
+
+/** Berma de la Av. Héroes del Cenepa frente a la UGEL: ahí la avenida no lleva césped. */
+const SIN_BERMA: [number, number] = [-78.53134, -5.63878];
+
 function estiloBase(theme: MapTheme, origen?: Origen): StyleSpecification {
   const PALETTE = MAP_THEMES[theme].palette;
   const roadColor: ExpressionSpecification = [
@@ -382,6 +395,7 @@ function estiloBase(theme: MapTheme, origen?: Origen): StyleSpecification {
         type: 'fill',
         source: SOURCE,
         'source-layer': 'bermas',
+        filter: ['>', ['distance', { type: 'Point', coordinates: SIN_BERMA }], 20],
         minzoom: 14,
         paint: { 'fill-color': PALETTE.verde },
       },
@@ -716,7 +730,7 @@ function estiloBase(theme: MapTheme, origen?: Origen): StyleSpecification {
         layout: { visibility: 'none' },
         paint: {
           'fill-extrusion-color': PALETTE.edificioGrande,
-          'fill-extrusion-height': ['get', 'altura_m'],
+          'fill-extrusion-height': ALTURA_REAL,
           'fill-extrusion-opacity': Math.min(0.85, PALETTE.opacidadVolumen),
         },
       },
@@ -741,7 +755,7 @@ function estiloBase(theme: MapTheme, origen?: Origen): StyleSpecification {
         minzoom: 15,
         layout: { visibility: 'none' },
         paint: {
-          'fill-extrusion-height': ['get', 'altura_m'],
+          'fill-extrusion-height': ALTURA_REAL,
           'fill-extrusion-base': 0,
           'fill-extrusion-color': [
             'case',
@@ -773,7 +787,7 @@ function estiloBase(theme: MapTheme, origen?: Origen): StyleSpecification {
         filter: ['==', ['get', 'id'], ''],
         layout: { visibility: 'none' },
         paint: {
-          'fill-extrusion-height': ['get', 'altura_m'],
+          'fill-extrusion-height': ALTURA_REAL,
           'fill-extrusion-color': PALETTE.seleccion,
           'fill-extrusion-opacity': 0.95,
         },
@@ -787,7 +801,7 @@ function estiloBase(theme: MapTheme, origen?: Origen): StyleSpecification {
         minzoom: 15,
         layout: { visibility: 'none' },
         paint: {
-          'fill-extrusion-height': ['get', 'altura_m'],
+          'fill-extrusion-height': ALTURA_REAL,
           'fill-extrusion-base': 0,
           'fill-extrusion-color': [
             'case',
@@ -818,7 +832,7 @@ function estiloBase(theme: MapTheme, origen?: Origen): StyleSpecification {
         minzoom: 15,
         layout: { visibility: 'none' },
         paint: {
-          'fill-extrusion-height': ['get', 'altura_m'],
+          'fill-extrusion-height': ALTURA_REAL,
           'fill-extrusion-base': 0,
           'fill-extrusion-color': PALETTE.simulada,
           'fill-extrusion-vertical-gradient': true,

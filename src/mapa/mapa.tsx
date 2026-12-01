@@ -12,7 +12,7 @@ import type { Correcciones, Modo3d, Seleccion, Tabla, Vista } from '../tipos';
 import { MAP_THEMES, type MapTheme } from './themes';
 import type { CityLayer, CityStats } from './ciudad/city-layer';
 import { buildStyle, SELECTABLE_LAYERS } from './style';
-import { equipoLiviano, resolucionMapa } from '../equipo';
+import { nivelEquipo, resolucionMapa } from '../equipo';
 
 /** Id de la capa de la ciudad 3D (el módulo se descarga solo al pedir esa vista). */
 const CITY_LAYER = 'bm-ciudad-3d';
@@ -70,6 +70,34 @@ function pickAt(map: MapLibreMap, point: PointLike): Seleccion | null {
   return null;
 }
 
+/**
+ * Mide los cuadros mientras el mapa se mueve. Si más de la mitad tarda más de 40 ms (menos de
+ * 25 por segundo), baja la resolución un paso (hasta 0.85) y avisa para quitar sombras y peatones.
+ * Quieto, el mapa no dibuja: no hay nada que medir ni que gastar.
+ */
+function vigilarCuadros(map: MapLibreMap, element: HTMLElement, aligerar: () => void) {
+  let anterior = 0;
+  let cuadros = 0;
+  let lentos = 0;
+  map.on('render', () => {
+    const ahora = performance.now();
+    const paso = ahora - anterior;
+    anterior = ahora;
+    if (!map.isMoving() || paso > 400) return;
+    cuadros++;
+    if (paso > 40) lentos++;
+    if (cuadros < 45) return;
+    if (lentos / cuadros > 0.5) {
+      aligerar();
+      const ratio = map.getPixelRatio();
+      if (ratio > 0.85) map.setPixelRatio(Math.max(0.85, ratio - 0.25));
+      element.dataset.resolucion = map.getPixelRatio().toFixed(2);
+    }
+    cuadros = 0;
+    lentos = 0;
+  });
+}
+
 export interface MapaProps {
   /** Dónde están los datos y qué ciudad se muestra (centro, límites, zoom, atribución). */
   origen: Origen;
@@ -106,6 +134,8 @@ export function Mapa({
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const cityRef = useRef<CityLayer | null>(null);
+  /** Ciudad 3D sin sombras ni peatones (equipo medio, o el mapa no llegó a 25 cuadros). */
+  const bajaRef = useRef(false);
   const callbacks = useRef({ onSeleccion, onMapa, onFallo, onCiudad });
   const ciudadRef = useRef(false);
   // El mapa se crea una sola vez con los valores iniciales; luego el tema cambia solo la pintura.
@@ -143,7 +173,8 @@ export function Mapa({
         const [[w, s], [e, n]] = ciudad.limites;
         // La cámara recordada solo vale para la misma ciudad.
         const previa = camera?.ciudad === ciudad.id ? camera : null;
-        const liviano = equipoLiviano();
+        const nivel = nivelEquipo();
+        const liviano = nivel === 'bajo';
         map = new maplibre.Map({
           container: element,
           style: buildStyle(temaRef.current, origenRef.current),
@@ -162,13 +193,19 @@ export function Mapa({
           // Arrastrar con el botón derecho (o Ctrl) gira e inclina; cada vista limita la inclinación.
           pitchWithRotate: true,
           // Celulares de poca memoria: menos píxeles, sin fundidos y menos teselas en memoria.
-          pixelRatio: resolucionMapa(liviano),
+          pixelRatio: resolucionMapa(nivel),
           fadeDuration: liviano ? 0 : 200,
           maxTileCacheSize: liviano ? 40 : null,
           // Bordes suaves en los volúmenes 3D donde el equipo lo aguanta.
           canvasContextAttributes: { antialias: !liviano },
         });
         mapRef.current = map;
+        element.dataset.nivel = nivel;
+        vigilarCuadros(map, element, () => {
+          bajaRef.current = true;
+          cityRef.current?.setLow(true);
+        });
+        if (nivel !== 'alto') bajaRef.current = true;
         map.touchZoomRotate.disableRotation();
         map
           .getCanvas()
@@ -265,6 +302,7 @@ export function Mapa({
           city.onError = () => callbacks.current.onCiudad?.({ estado: 'error' });
           map.addLayer(city, 'bm-complemento-seleccion');
           map.setLayoutProperty(CITY_LAYER, 'visibility', 'none');
+          if (bajaRef.current) city.setLow(true);
           cityRef.current = city;
           setCiudadLista(true);
         }
@@ -387,8 +425,9 @@ export function Mapa({
     if (!map || !ready) return;
     for (const layer of CLASSIC_3D)
       map.setLayoutProperty(layer, 'visibility', mode3d && !ciudad3d ? 'visible' : 'none');
-    for (const layer of ['bm-complemento-3d', 'bm-agregados-3d'])
-      map.setLayoutProperty(layer, 'visibility', mode3d ? 'visible' : 'none');
+    // Las huellas complementarias se pisan con las casas de la ciudad 3D: ahí se ocultan.
+    map.setLayoutProperty('bm-complemento-3d', 'visibility', mode3d && !ciudad3d ? 'visible' : 'none');
+    map.setLayoutProperty('bm-agregados-3d', 'visibility', mode3d ? 'visible' : 'none');
     if (map.getLayer(CITY_LAYER))
       map.setLayoutProperty(CITY_LAYER, 'visibility', ciudad3d ? 'visible' : 'none');
     // En la ciudad 3D los árboles y la sombra corta de las huellas los dibuja la ciudad. En el plano

@@ -53,6 +53,7 @@ export declare class CityLayer implements CustomLayerInterface {
     private loaded;
     private stats;
     private animTimer;
+    private low;
     onStats?: (stats: CityStats) => void;
     onError?: (message: string) => void;
     constructor(origin: readonly [number, number]);
@@ -75,6 +76,8 @@ export declare class CityLayer implements CustomLayerInterface {
     onRemove(_map: MapLibreMap, gl: WebGL2RenderingContext): void;
     rise(): void;
     setSelected(id: string): void;
+    /** Calidad baja: sin sombras proyectadas ni peatones. */
+    setLow(low: boolean): void;
     setHideSimulated(hide: boolean): void;
     setTheme(theme: CityTheme): void;
     /** Edificio bajo un punto de pantalla (píxeles CSS), leído de la GPU en el próximo cuadro. */

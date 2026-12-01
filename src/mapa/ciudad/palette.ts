@@ -37,17 +37,20 @@ export const ROOF_LABELS = [
 export const CORRUGATED = new Set([0, 1, 4, 6, 7]);
 /** Techos de concreto armado (losas): llevan tanque, fierros y muros de material noble. */
 export const SLAB = new Set([3, 5]);
-/** Casillas por tipo de techo (suman 256): 173 ondulados (67,6 %), 75 losas (29,3 %), 8 otros. */
+/**
+ * Casillas por tipo de techo (suman 256): 190 de calamina y fibrocemento (74 %), 32 losas
+ * (12,5 %), 16 de teja y 18 de caña o estera. Bagua es de calamina.
+ */
 const ROOF_SHARES: [number, number][] = [
-  [0, 58],
-  [1, 30],
-  [4, 30],
-  [6, 25],
-  [7, 30],
-  [3, 51],
-  [5, 24],
-  [2, 4],
-  [8, 4],
+  [0, 80],
+  [1, 40],
+  [4, 25],
+  [6, 20],
+  [7, 25],
+  [3, 24],
+  [5, 8],
+  [2, 16],
+  [8, 18],
 ];
 export const ROOF_BY_BUCKET: number[] = (() => {
   const table: number[] = [];

@@ -1,11 +1,11 @@
-import { n as e, r as t, s as n } from "./palette-BvioL_Yu.js";
+import { n as e, r as t, s as n } from "./palette-BH1tQ9e3.js";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useCallback as r, useEffect as i, useMemo as a, useRef as o, useState as s } from "react";
 import { Box as c, Building2 as l, Check as u, ChevronDown as d, Compass as f, Crosshair as p, Layers as m, Maximize2 as h, Minus as g, Orbit as _, Plus as v, X as y } from "lucide-react";
 import { Fragment as b, jsx as x, jsxs as S } from "react/jsx-runtime";
 import * as C from "@radix-ui/react-dropdown-menu";
 // src/componentes/controles.tsx
-function ee({ ciudad: e, mapa: t, vista: n, onVista: r, modo3d: i, onModo3d: a }) {
+function w({ ciudad: e, mapa: t, vista: n, onVista: r, modo3d: i, onModo3d: a }) {
 	let o = !t;
 	return /* @__PURE__ */ S("div", {
 		className: "bagis-controls",
@@ -109,7 +109,7 @@ function ee({ ciudad: e, mapa: t, vista: n, onVista: r, modo3d: i, onModo3d: a }
 	});
 }
 // src/componentes/ficha.tsx
-var w = {
+var T = {
 	edificio: "Edificación",
 	edificio_complemento: "Edificación complementaria",
 	red_vial: "Vía",
@@ -120,7 +120,7 @@ var w = {
 	manzana: "Manzana",
 	agua: "Agua",
 	terreno: "Terreno"
-}, T = {
+}, E = {
 	nombre: "Nombre",
 	clase: "Clase",
 	subtipo: "Subtipo",
@@ -134,7 +134,7 @@ var w = {
 	ancho: "Ancho de calzada",
 	paramento_izq: "Fachada izquierda (del eje)",
 	paramento_der: "Fachada derecha (del eje)"
-}, E = {
+}, D = {
 	townhall: "municipalidad",
 	place_of_worship: "templo",
 	hospital: "hospital",
@@ -152,36 +152,36 @@ var w = {
 	sports_centre: "centro deportivo",
 	pitch: "cancha",
 	park: "parque"
-}, D = /* @__PURE__ */ new Set([
+}, O = /* @__PURE__ */ new Set([
 	"altura_m",
 	"ancho",
 	"paramento_izq",
 	"paramento_der"
 ]);
-function te(e, t) {
-	return e === "area_m2" ? `${Number(t).toLocaleString("es-PE")} m²` : D.has(e) ? `${Number(t).toLocaleString("es-PE")} m` : e === "clase" && typeof t == "string" && t in E ? E[t] : String(t).replaceAll("_", " ");
+function k(e, t) {
+	return e === "area_m2" ? `${Number(t).toLocaleString("es-PE")} m²` : O.has(e) ? `${Number(t).toLocaleString("es-PE")} m` : e === "clase" && typeof t == "string" && t in D ? D[t] : String(t).replaceAll("_", " ");
 }
-function O({ seleccion: e, onCerrar: t }) {
-	let n = Object.entries(e.propiedades).filter(([e, t]) => e in T && t !== null && t !== "" && t !== void 0), r = e.propiedades.nombre;
+function ee({ seleccion: e, onCerrar: t }) {
+	let n = Object.entries(e.propiedades).filter(([e, t]) => e in E && t !== null && t !== "" && t !== void 0), r = e.propiedades.nombre;
 	return /* @__PURE__ */ S("aside", {
 		className: "bagis-info",
-		"aria-label": w[e.tabla],
+		"aria-label": T[e.tabla],
 		children: [/* @__PURE__ */ S("header", { children: [/* @__PURE__ */ S("div", { children: [/* @__PURE__ */ x("p", {
 			className: "bagis-info-eyebrow",
-			children: w[e.tabla]
+			children: T[e.tabla]
 		}), /* @__PURE__ */ x("h2", { children: typeof r == "string" && r ? r : "Sin nombre" })] }), /* @__PURE__ */ x("button", {
 			type: "button",
 			"aria-label": "Cerrar ficha",
 			onClick: t,
 			children: /* @__PURE__ */ x(y, { size: 18 })
-		})] }), /* @__PURE__ */ S("dl", { children: [n.filter(([e]) => e !== "nombre").map(([e, t]) => /* @__PURE__ */ S("div", { children: [/* @__PURE__ */ x("dt", { children: T[e] }), /* @__PURE__ */ x("dd", { children: te(e, t) })] }, e)), /* @__PURE__ */ S("div", { children: [/* @__PURE__ */ x("dt", { children: "Identificador" }), /* @__PURE__ */ x("dd", {
+		})] }), /* @__PURE__ */ S("dl", { children: [n.filter(([e]) => e !== "nombre").map(([e, t]) => /* @__PURE__ */ S("div", { children: [/* @__PURE__ */ x("dt", { children: E[e] }), /* @__PURE__ */ x("dd", { children: k(e, t) })] }, e)), /* @__PURE__ */ S("div", { children: [/* @__PURE__ */ x("dt", { children: "Identificador" }), /* @__PURE__ */ x("dd", {
 			className: "bagis-info-id",
 			children: e.id
 		})] })] })]
 	});
 }
 // src/mapa/themes.ts
-var ne = {
+var A = {
 	fondo: "#eaece8",
 	terreno: "#eaece8",
 	verde: "#cfe6c4",
@@ -248,7 +248,7 @@ var ne = {
 	techosColor: !1,
 	noche: 0,
 	saturacion: .75
-}, k = [
+}, j = [
 	"bagua",
 	"positron",
 	"bright",
@@ -256,14 +256,14 @@ var ne = {
 	"dark",
 	"fjord",
 	"mono"
-], A = "positron", j = (e, t) => ({
+], M = "positron", N = (e, t) => ({
 	label: e,
 	palette: {
-		...ne,
+		...A,
 		...t
 	}
-}), M = {
-	bagua: j("Color", {
+}), P = {
+	bagua: N("Color", {
 		fondo: "#dccaa6",
 		terreno: "#dccaa6",
 		residencial: "#e4d5b8",
@@ -305,8 +305,8 @@ var ne = {
 		techosColor: !0,
 		saturacion: 1
 	}),
-	positron: j("Positron", {}),
-	bright: j("Bright", {
+	positron: N("Positron", {}),
+	bright: N("Bright", {
 		fondo: "#f8f4eb",
 		terreno: "#f8f4eb",
 		residencial: "#f0ece2",
@@ -348,7 +348,7 @@ var ne = {
 		horizonte: "#f8f1e2",
 		saturacion: .95
 	}),
-	liberty: j("Liberty", {
+	liberty: N("Liberty", {
 		fondo: "#f2eee3",
 		terreno: "#f2eee3",
 		residencial: "#ebe6d8",
@@ -392,7 +392,7 @@ var ne = {
 		horizonte: "#f5f0e4",
 		saturacion: .9
 	}),
-	dark: j("Dark", {
+	dark: N("Dark", {
 		fondo: "#0f151c",
 		terreno: "#0f151c",
 		residencial: "#131a22",
@@ -456,7 +456,7 @@ var ne = {
 		noche: 1,
 		saturacion: .8
 	}),
-	fjord: j("Fjord", {
+	fjord: N("Fjord", {
 		fondo: "#eaf0f2",
 		terreno: "#eaf0f2",
 		residencial: "#e3e9eb",
@@ -498,7 +498,7 @@ var ne = {
 		horizonte: "#e8f0f3",
 		saturacion: .5
 	}),
-	mono: j("Monocromo", {
+	mono: N("Monocromo", {
 		fondo: "#f5f5f5",
 		terreno: "#f5f5f5",
 		residencial: "#efefef",
@@ -565,8 +565,8 @@ var ne = {
 	})
 };
 // src/componentes/leyenda.tsx
-function re({ tema: n, vista: r, ciudad3d: i }) {
-	let a = M[n].palette, o = a.techosColor ? [
+function te({ tema: n, vista: r, ciudad3d: i }) {
+	let a = P[n].palette, o = a.techosColor ? [
 		0,
 		7,
 		1,
@@ -706,16 +706,16 @@ function re({ tema: n, vista: r, ciudad3d: i }) {
 	});
 }
 // src/componentes/selector-estilo.tsx
-function ie({ tema: e, onCambio: t }) {
+function ne({ tema: e, onCambio: t }) {
 	return /* @__PURE__ */ S(C.Root, { children: [/* @__PURE__ */ S(C.Trigger, {
 		className: "bagis-style-trigger",
-		"aria-label": `Estilo del mapa: ${M[e].label}`,
+		"aria-label": `Estilo del mapa: ${P[e].label}`,
 		children: [
 			/* @__PURE__ */ x(m, {
 				size: 16,
 				"aria-hidden": "true"
 			}),
-			/* @__PURE__ */ x("span", { children: M[e].label }),
+			/* @__PURE__ */ x("span", { children: P[e].label }),
 			/* @__PURE__ */ x(d, {
 				size: 14,
 				"aria-hidden": "true"
@@ -734,7 +734,7 @@ function ie({ tema: e, onCambio: t }) {
 			/* @__PURE__ */ x(C.RadioGroup, {
 				value: e,
 				onValueChange: (e) => t(e),
-				children: k.map((e) => /* @__PURE__ */ S(C.RadioItem, {
+				children: j.map((e) => /* @__PURE__ */ S(C.RadioItem, {
 					className: "bagis-style-option",
 					value: e,
 					children: [
@@ -742,7 +742,7 @@ function ie({ tema: e, onCambio: t }) {
 							className: `bagis-style-swatch bagis-swatch-${e}`,
 							"aria-hidden": "true"
 						}),
-						/* @__PURE__ */ x("span", { children: M[e].label }),
+						/* @__PURE__ */ x("span", { children: P[e].label }),
 						/* @__PURE__ */ x(C.ItemIndicator, {
 							className: "bagis-style-check",
 							children: /* @__PURE__ */ x(u, { size: 16 })
@@ -758,19 +758,19 @@ function ie({ tema: e, onCambio: t }) {
 	}) })] });
 }
 // src/config.ts
-var ae = "/bagis/", oe = "bagua";
-function N(e, t = ae) {
+var re = "/bagis/", ie = "bagua";
+function F(e, t = re) {
 	let n = t.endsWith("/") ? t : `${t}/`;
 	return new URL(`${n}${e}`, window.location.href).toString();
 }
-var se = (e) => e ? `pmtiles://${N(`${e.ciudad.id}/teselas.pmtiles`, e.datos)}?v=${e.ciudad.revisionTeselas}` : `pmtiles://${N(`${oe}/teselas.pmtiles`)}`, ce = (e) => `${N("fuentes", e?.datos)}/{fontstack}/{range}.pbf`, P = (e) => N("maplibre-gl-worker.mjs", e), le = (e) => e?.ciudad.atribucion ?? "© <a href=\"https://overturemaps.org\" target=\"_blank\" rel=\"noreferrer\">Overture Maps Foundation</a> · © OpenStreetMap (ODbL)", F = /* @__PURE__ */ new Map();
-function ue(e) {
-	return F.has(e) || F.set(e, fetch(e).then((t) => {
+var ae = (e) => e ? `pmtiles://${F(`${e.ciudad.id}/teselas.pmtiles`, e.datos)}?v=${e.ciudad.revisionTeselas}` : `pmtiles://${F(`${ie}/teselas.pmtiles`)}`, oe = (e) => `${F("fuentes", e?.datos)}/{fontstack}/{range}.pbf`, I = (e) => F("maplibre-gl-worker.mjs", e), se = (e) => e?.ciudad.atribucion ?? "© <a href=\"https://overturemaps.org\" target=\"_blank\" rel=\"noreferrer\">Overture Maps Foundation</a> · © OpenStreetMap (ODbL)", L = /* @__PURE__ */ new Map();
+function ce(e) {
+	return L.has(e) || L.set(e, fetch(e).then((t) => {
 		if (!t.ok) throw Error(`No se pudo leer ${e}`);
 		return t.json();
-	})), F.get(e);
+	})), L.get(e);
 }
-function I(e, t = !0) {
+function R(e, t = !0) {
 	let [n, r] = s({
 		error: !1,
 		cargando: t
@@ -782,12 +782,12 @@ function I(e, t = !0) {
 			...e,
 			cargando: !0,
 			error: !1
-		})), ue(e).then((e) => n && r({
+		})), ce(e).then((e) => n && r({
 			datos: e,
 			error: !1,
 			cargando: !1
 		})).catch(() => {
-			F.delete(e), n && r({
+			L.delete(e), n && r({
 				error: !0,
 				cargando: !1
 			});
@@ -803,13 +803,13 @@ function I(e, t = !0) {
 		reintentar: () => o((e) => e + 1)
 	};
 }
-var L = (e, t, n) => N(`${t}/${n}`, e), de = (e, t) => I(L(e, t, "ciudad.json")), fe = (e, t, n) => I(L(e, t, "alturas.geojson"), n), pe = (e, t) => I(L(e, t, "correcciones.json")), R = !1, me = !1;
-async function z(e) {
+var z = (e, t, n) => F(`${t}/${n}`, e), le = (e, t) => R(z(e, t, "ciudad.json")), ue = (e, t, n) => R(z(e, t, "alturas.geojson"), n), de = (e, t) => R(z(e, t, "correcciones.json")), B = !1, fe = !1;
+async function V(e) {
 	let [t, n] = await Promise.all([import("maplibre-gl"), import("pmtiles")]);
-	return me ||= (t.setWorkerUrl(e), !0), R ||= (t.addProtocol("pmtiles", new n.Protocol().tile), !0), t;
+	return fe ||= (t.setWorkerUrl(e), !0), B ||= (t.addProtocol("pmtiles", new n.Protocol().tile), !0), t;
 }
 // src/mapa/style.ts
-var B = "overture", V = (e, t, n) => [
+var H = "overture", U = (e, t, n) => [
 	"interpolate",
 	["exponential", 1.6],
 	["zoom"],
@@ -819,7 +819,7 @@ var B = "overture", V = (e, t, n) => [
 	t,
 	18,
 	n
-], H = 20, U = 2 ** 16 / 77892, W = [
+], W = 20, G = 2 ** 16 / 77892, K = [
 	{
 		clases: [
 			"motorway",
@@ -870,21 +870,21 @@ var B = "overture", V = (e, t, n) => [
 		metros: 2,
 		rango: 0
 	}
-], G = (e) => [
+], q = (e) => [
 	"match",
 	["get", "clase"],
-	...W.flatMap((t) => [[...t.clases], e(t)]),
-	e(W[2])
-], K = [
+	...K.flatMap((t) => [[...t.clases], e(t)]),
+	e(K[2])
+], J = [
 	"==",
 	["get", "doble_calzada"],
 	1
-], q = [
+], Y = [
 	"max",
 	3,
 	[
 		"min",
-		G((e) => e.metros),
+		q((e) => e.metros),
 		[
 			"-",
 			[
@@ -895,15 +895,15 @@ var B = "overture", V = (e, t, n) => [
 			3.5
 		]
 	]
-], J = (e, t) => [
+], pe = (e, t) => [
 	"case",
-	K,
+	J,
 	[
 		"+",
 		[
 			"*",
-			q,
-			U * 2 ** (e - 16)
+			Y,
+			G * 2 ** (e - 16)
 		],
 		t
 	],
@@ -915,35 +915,35 @@ var B = "overture", V = (e, t, n) => [
 				"coalesce",
 				["get", "ancho"],
 				["get", "ancho_m"],
-				G((e) => e.metros)
+				q((e) => e.metros)
 			],
-			U * 2 ** (e - 16)
+			G * 2 ** (e - 16)
 		],
 		t
 	]
-], Y = (e = 0) => [
+], X = (e = 0) => [
 	"interpolate",
 	["exponential", 2],
 	["zoom"],
 	12,
 	[
 		"case",
-		K,
-		G((t) => t.z12 * .6 + e),
-		G((t) => t.z12 + e)
+		J,
+		q((t) => t.z12 * .6 + e),
+		q((t) => t.z12 + e)
 	],
 	14,
 	[
 		"case",
-		K,
-		G((t) => t.z14 * .6 + e),
-		G((t) => t.z14 + e)
+		J,
+		q((t) => t.z14 * .6 + e),
+		q((t) => t.z14 + e)
 	],
 	16,
-	J(16, e),
-	H,
-	J(H, e)
-], he = G((e) => e.rango), ge = [
+	pe(16, e),
+	W,
+	pe(W, e)
+], me = q((e) => e.rango), he = [
 	"interpolate",
 	["linear"],
 	["zoom"],
@@ -951,11 +951,11 @@ var B = "overture", V = (e, t, n) => [
 	.5,
 	16,
 	1.4,
-	H,
+	W,
 	3
-], X = (e, t) => {
+], ge = (e, t) => {
 	let n = t * Math.PI / 180, r = (t) => {
-		let r = e * U * 2 ** (t - 16);
+		let r = e * G * 2 ** (t - 16);
 		return ["literal", [+(r * Math.sin(n)).toFixed(2), +(-r * Math.cos(n)).toFixed(2)]];
 	};
 	return [
@@ -964,10 +964,10 @@ var B = "overture", V = (e, t, n) => [
 		["zoom"],
 		15,
 		r(15),
-		H,
-		r(H)
+		W,
+		r(W)
 	];
-}, _e = 295, Z = () => [
+}, _e = 295, ve = () => [
 	"interpolate",
 	["exponential", 2],
 	["zoom"],
@@ -981,7 +981,7 @@ var B = "overture", V = (e, t, n) => [
 		],
 		2 ** 14 / 77892
 	],
-	H,
+	W,
 	[
 		"*",
 		[
@@ -989,9 +989,9 @@ var B = "overture", V = (e, t, n) => [
 			["get", "r"],
 			3
 		],
-		2 ** H / 77892
+		2 ** W / 77892
 	]
-], ve = [
+], ye = [
 	"match",
 	["get", "clase"],
 	[
@@ -1008,7 +1008,7 @@ var B = "overture", V = (e, t, n) => [
 	],
 	!0,
 	!1
-], Q = [
+], Z = [
 	"match",
 	["get", "clase"],
 	[
@@ -1021,7 +1021,7 @@ var B = "overture", V = (e, t, n) => [
 	],
 	!0,
 	!1
-], ye = (e) => e.techosColor ? n() : be(e), be = (e) => [
+], be = (e) => e.techosColor ? n() : xe(e), xe = (e) => [
 	"interpolate",
 	["linear"],
 	[
@@ -1037,7 +1037,7 @@ var B = "overture", V = (e, t, n) => [
 	e.edificioGrande,
 	1500,
 	e.edificioMax
-], xe = (e) => [
+], Se = (e) => [
 	"match",
 	["get", "categoria"],
 	[
@@ -1107,9 +1107,23 @@ var B = "overture", V = (e, t, n) => [
 	],
 	e.poiServicio,
 	e.poiOtro
-];
-function Se(e, t) {
-	let n = M[e].palette, r = [
+], Q = [
+	"min",
+	[
+		"to-number",
+		["get", "altura_m"],
+		3
+	],
+	[
+		"match",
+		["get", "tipo"],
+		"simulada",
+		3.2,
+		6.5
+	]
+], Ce = [-78.53134, -5.63878];
+function we(e, t) {
+	let n = P[e].palette, r = [
 		"match",
 		["get", "clase"],
 		["motorway", "trunk"],
@@ -1122,10 +1136,10 @@ function Se(e, t) {
 	];
 	return {
 		version: 8,
-		name: `BAGUA MASTER · Overture · ${M[e].label}`,
+		name: `BAGUA MASTER · Overture · ${P[e].label}`,
 		metadata: {
 			"bagis:base": "Overture Maps",
-			"bagis:referencia-visual": M[e].label
+			"bagis:referencia-visual": P[e].label
 		},
 		light: {
 			anchor: "map",
@@ -1146,12 +1160,12 @@ function Se(e, t) {
 			"fog-ground-blend": .85,
 			"atmosphere-blend": 0
 		},
-		glyphs: ce(t),
+		glyphs: oe(t),
 		sources: {
-			[B]: {
+			[H]: {
 				type: "vector",
-				url: se(t),
-				attribution: le(t)
+				url: ae(t),
+				attribution: se(t)
 			},
 			"bm-alturas": {
 				type: "geojson",
@@ -1193,7 +1207,7 @@ function Se(e, t) {
 			{
 				id: "bm-terreno",
 				type: "fill",
-				source: B,
+				source: H,
 				"source-layer": "terreno",
 				filter: [
 					"==",
@@ -1205,7 +1219,7 @@ function Se(e, t) {
 			{
 				id: "bm-cobertura",
 				type: "fill",
-				source: B,
+				source: H,
 				"source-layer": "cobertura",
 				paint: {
 					"fill-color": [
@@ -1253,7 +1267,7 @@ function Se(e, t) {
 			{
 				id: "bm-veredas",
 				type: "fill",
-				source: B,
+				source: H,
 				"source-layer": "veredas",
 				minzoom: 14,
 				paint: {
@@ -1272,7 +1286,7 @@ function Se(e, t) {
 			{
 				id: "bm-manzanas",
 				type: "fill",
-				source: B,
+				source: H,
 				"source-layer": "manzanas",
 				paint: {
 					"fill-color": n.residencial,
@@ -1290,15 +1304,23 @@ function Se(e, t) {
 			{
 				id: "bm-bermas",
 				type: "fill",
-				source: B,
+				source: H,
 				"source-layer": "bermas",
+				filter: [
+					">",
+					["distance", {
+						type: "Point",
+						coordinates: Ce
+					}],
+					20
+				],
 				minzoom: 14,
 				paint: { "fill-color": n.verde }
 			},
 			{
 				id: "bm-equipamientos",
 				type: "fill",
-				source: B,
+				source: H,
 				"source-layer": "equipamientos",
 				paint: {
 					"fill-color": [
@@ -1330,7 +1352,7 @@ function Se(e, t) {
 			{
 				id: "bm-usos",
 				type: "fill",
-				source: B,
+				source: H,
 				"source-layer": "usos_suelo",
 				paint: {
 					"fill-color": [
@@ -1365,7 +1387,7 @@ function Se(e, t) {
 			{
 				id: "bm-usos-borde",
 				type: "line",
-				source: B,
+				source: H,
 				"source-layer": "usos_suelo",
 				minzoom: 14,
 				filter: [
@@ -1388,7 +1410,7 @@ function Se(e, t) {
 			{
 				id: "bm-manzanas-borde",
 				type: "line",
-				source: B,
+				source: H,
 				"source-layer": "manzanas",
 				minzoom: 15.5,
 				paint: {
@@ -1408,7 +1430,7 @@ function Se(e, t) {
 			{
 				id: "bm-agua-area",
 				type: "fill",
-				source: B,
+				source: H,
 				"source-layer": "agua",
 				filter: [
 					"==",
@@ -1420,7 +1442,7 @@ function Se(e, t) {
 			{
 				id: "bm-agua-linea",
 				type: "line",
-				source: B,
+				source: H,
 				"source-layer": "agua",
 				filter: [
 					"==",
@@ -1433,16 +1455,16 @@ function Se(e, t) {
 				},
 				paint: {
 					"line-color": n.aguaLinea,
-					"line-width": V(1.5, 4, 14)
+					"line-width": U(1.5, 4, 14)
 				}
 			},
 			{
 				id: "bm-senderos",
 				type: "line",
-				source: B,
+				source: H,
 				"source-layer": "red_vial",
 				minzoom: 14,
-				filter: Q,
+				filter: Z,
 				layout: {
 					"line-cap": "round",
 					"line-join": "round"
@@ -1457,7 +1479,7 @@ function Se(e, t) {
 						17,
 						n.senderoClaro
 					],
-					"line-width": Y(),
+					"line-width": X(),
 					"line-dasharray": [
 						"step",
 						["zoom"],
@@ -1470,13 +1492,13 @@ function Se(e, t) {
 			{
 				id: "bm-vias-borde",
 				type: "line",
-				source: B,
+				source: H,
 				"source-layer": "red_vial",
-				filter: ve,
+				filter: ye,
 				layout: {
 					"line-cap": "round",
 					"line-join": "round",
-					"line-sort-key": he
+					"line-sort-key": me
 				},
 				paint: {
 					"line-color": [
@@ -1491,30 +1513,30 @@ function Se(e, t) {
 						n.viaBordeMayor,
 						n.viaBorde
 					],
-					"line-gap-width": Y(),
-					"line-width": ge
+					"line-gap-width": X(),
+					"line-width": he
 				}
 			},
 			{
 				id: "bm-vias",
 				type: "line",
-				source: B,
+				source: H,
 				"source-layer": "red_vial",
-				filter: ve,
+				filter: ye,
 				layout: {
 					"line-cap": "round",
 					"line-join": "round",
-					"line-sort-key": he
+					"line-sort-key": me
 				},
 				paint: {
 					"line-color": r,
-					"line-width": Y()
+					"line-width": X()
 				}
 			},
 			{
 				id: "bm-vias-eje",
 				type: "line",
-				source: B,
+				source: H,
 				"source-layer": "red_vial",
 				minzoom: 16,
 				filter: [
@@ -1569,7 +1591,7 @@ function Se(e, t) {
 			{
 				id: "bm-edificios-sombra",
 				type: "fill",
-				source: B,
+				source: H,
 				"source-layer": "edificios",
 				minzoom: 15,
 				paint: {
@@ -1583,18 +1605,18 @@ function Se(e, t) {
 						16,
 						.5
 					],
-					"fill-translate": X(1.1, 115),
+					"fill-translate": ge(1.1, 115),
 					"fill-translate-anchor": "map"
 				}
 			},
 			{
 				id: "bm-edificios",
 				type: "fill",
-				source: B,
+				source: H,
 				"source-layer": "edificios",
 				minzoom: 13.5,
 				paint: {
-					"fill-color": ye(n),
+					"fill-color": be(n),
 					"fill-opacity": [
 						"interpolate",
 						["linear"],
@@ -1609,7 +1631,7 @@ function Se(e, t) {
 			{
 				id: "bm-edificios-borde",
 				type: "line",
-				source: B,
+				source: H,
 				"source-layer": "edificios",
 				minzoom: 15,
 				paint: {
@@ -1631,7 +1653,7 @@ function Se(e, t) {
 				source: "bm-complemento",
 				minzoom: 13.5,
 				paint: {
-					"fill-color": ye(n),
+					"fill-color": be(n),
 					"fill-opacity": [
 						"interpolate",
 						["linear"],
@@ -1667,7 +1689,7 @@ function Se(e, t) {
 				source: "bm-agregados",
 				minzoom: 13.5,
 				paint: {
-					"fill-color": ye(n),
+					"fill-color": be(n),
 					"fill-opacity": [
 						"interpolate",
 						["linear"],
@@ -1700,11 +1722,11 @@ function Se(e, t) {
 			{
 				id: "bm-arboles-sombra",
 				type: "circle",
-				source: B,
+				source: H,
 				"source-layer": "arboles",
 				minzoom: 14.5,
 				paint: {
-					"circle-radius": Z(),
+					"circle-radius": ve(),
 					"circle-color": n.arbolSombra,
 					"circle-opacity": [
 						"interpolate",
@@ -1715,7 +1737,7 @@ function Se(e, t) {
 						15.5,
 						.35
 					],
-					"circle-translate": X(1.6, 115),
+					"circle-translate": ge(1.6, 115),
 					"circle-translate-anchor": "map",
 					"circle-pitch-alignment": "map"
 				}
@@ -1723,11 +1745,11 @@ function Se(e, t) {
 			{
 				id: "bm-arboles",
 				type: "circle",
-				source: B,
+				source: H,
 				"source-layer": "arboles",
 				minzoom: 14.5,
 				paint: {
-					"circle-radius": Z(),
+					"circle-radius": ve(),
 					"circle-color": [
 						"interpolate",
 						["linear"],
@@ -1766,7 +1788,7 @@ function Se(e, t) {
 			{
 				id: "bm-conectores",
 				type: "circle",
-				source: B,
+				source: H,
 				"source-layer": "conectores",
 				minzoom: 17.5,
 				paint: {
@@ -1776,7 +1798,7 @@ function Se(e, t) {
 						["zoom"],
 						17.5,
 						2.2,
-						H,
+						W,
 						4.5
 					],
 					"circle-color": n.halo,
@@ -1787,14 +1809,14 @@ function Se(e, t) {
 			{
 				id: "bm-edificios-3d",
 				type: "fill-extrusion",
-				source: B,
+				source: H,
 				"source-layer": "edificios",
 				minzoom: 15,
 				filter: ["has", "altura_m"],
 				layout: { visibility: "none" },
 				paint: {
 					"fill-extrusion-color": n.edificioGrande,
-					"fill-extrusion-height": ["get", "altura_m"],
+					"fill-extrusion-height": Q,
 					"fill-extrusion-opacity": Math.min(.85, n.opacidadVolumen)
 				}
 			},
@@ -1807,7 +1829,7 @@ function Se(e, t) {
 				paint: {
 					"fill-color": n.sombra,
 					"fill-opacity": .32,
-					"fill-translate": X(7, 115),
+					"fill-translate": ge(7, 115),
 					"fill-translate-anchor": "map"
 				}
 			},
@@ -1818,7 +1840,7 @@ function Se(e, t) {
 				minzoom: 15,
 				layout: { visibility: "none" },
 				paint: {
-					"fill-extrusion-height": ["get", "altura_m"],
+					"fill-extrusion-height": Q,
 					"fill-extrusion-base": 0,
 					"fill-extrusion-color": [
 						"case",
@@ -1858,7 +1880,7 @@ function Se(e, t) {
 				],
 				layout: { visibility: "none" },
 				paint: {
-					"fill-extrusion-height": ["get", "altura_m"],
+					"fill-extrusion-height": Q,
 					"fill-extrusion-color": n.seleccion,
 					"fill-extrusion-opacity": .95
 				}
@@ -1870,7 +1892,7 @@ function Se(e, t) {
 				minzoom: 15,
 				layout: { visibility: "none" },
 				paint: {
-					"fill-extrusion-height": ["get", "altura_m"],
+					"fill-extrusion-height": Q,
 					"fill-extrusion-base": 0,
 					"fill-extrusion-color": [
 						"case",
@@ -1905,7 +1927,7 @@ function Se(e, t) {
 				minzoom: 15,
 				layout: { visibility: "none" },
 				paint: {
-					"fill-extrusion-height": ["get", "altura_m"],
+					"fill-extrusion-height": Q,
 					"fill-extrusion-base": 0,
 					"fill-extrusion-color": n.simulada,
 					"fill-extrusion-vertical-gradient": !0,
@@ -1929,7 +1951,7 @@ function Se(e, t) {
 			{
 				id: "bm-seleccion-area",
 				type: "line",
-				source: B,
+				source: H,
 				"source-layer": "edificios",
 				filter: [
 					"==",
@@ -1944,7 +1966,7 @@ function Se(e, t) {
 			{
 				id: "bm-seleccion-via",
 				type: "line",
-				source: B,
+				source: H,
 				"source-layer": "red_vial",
 				filter: [
 					"==",
@@ -1954,14 +1976,14 @@ function Se(e, t) {
 				layout: { "line-cap": "round" },
 				paint: {
 					"line-color": n.seleccion,
-					"line-width": Y(4),
+					"line-width": X(4),
 					"line-opacity": .55
 				}
 			},
 			{
 				id: "bm-agua-texto",
 				type: "symbol",
-				source: B,
+				source: H,
 				"source-layer": "agua",
 				filter: [
 					"all",
@@ -1996,7 +2018,7 @@ function Se(e, t) {
 			{
 				id: "bm-agua-texto-area",
 				type: "symbol",
-				source: B,
+				source: H,
 				"source-layer": "agua",
 				minzoom: 15,
 				filter: [
@@ -2022,7 +2044,7 @@ function Se(e, t) {
 			{
 				id: "bm-calles-texto",
 				type: "symbol",
-				source: B,
+				source: H,
 				"source-layer": "calles_rotulo",
 				minzoom: 14.5,
 				filter: [
@@ -2078,7 +2100,7 @@ function Se(e, t) {
 			{
 				id: "bm-rutas-texto",
 				type: "symbol",
-				source: B,
+				source: H,
 				"source-layer": "calles_rotulo",
 				minzoom: 12.5,
 				filter: [
@@ -2115,7 +2137,7 @@ function Se(e, t) {
 			{
 				id: "bm-terreno-texto",
 				type: "symbol",
-				source: B,
+				source: H,
 				"source-layer": "terreno",
 				filter: [
 					"all",
@@ -2141,7 +2163,7 @@ function Se(e, t) {
 			{
 				id: "bm-lugares",
 				type: "circle",
-				source: B,
+				source: H,
 				"source-layer": "lugares",
 				minzoom: 15.5,
 				paint: {
@@ -2154,7 +2176,7 @@ function Se(e, t) {
 						18,
 						6
 					],
-					"circle-color": xe(n),
+					"circle-color": Se(n),
 					"circle-stroke-color": n.halo,
 					"circle-stroke-width": 1.8
 				}
@@ -2162,7 +2184,7 @@ function Se(e, t) {
 			{
 				id: "bm-lugares-texto",
 				type: "symbol",
-				source: B,
+				source: H,
 				"source-layer": "lugares",
 				minzoom: 16,
 				layout: {
@@ -2203,7 +2225,7 @@ function Se(e, t) {
 						18,
 						6
 					],
-					"circle-color": xe(n),
+					"circle-color": Se(n),
 					"circle-stroke-color": n.halo,
 					"circle-stroke-width": 1.8
 				}
@@ -2239,7 +2261,7 @@ function Se(e, t) {
 		]
 	};
 }
-var Ce = [
+var Te = [
 	{
 		layer: "bm-complemento-3d",
 		tabla: "edificio_complemento"
@@ -2301,8 +2323,8 @@ var Ce = [
 		tabla: "terreno"
 	}
 ];
-function we(e = "positron", t) {
-	let n = Se(e, t);
+function Ee(e = "positron", t) {
+	let n = we(e, t);
 	return {
 		...n,
 		layers: n.layers.map((e) => e.type === "line" ? {
@@ -2316,37 +2338,42 @@ function we(e = "positron", t) {
 	};
 }
 // src/equipo.ts
-var Te = () => typeof navigator > "u" ? void 0 : navigator.deviceMemory;
-function Ee() {
-	if (typeof navigator > "u") return !1;
-	let e = Te();
-	return e !== void 0 && e <= 2 || (navigator.hardwareConcurrency ?? 8) <= 2;
+var De = () => typeof navigator > "u" ? void 0 : navigator.deviceMemory;
+function Oe() {
+	if (typeof navigator > "u") return "alto";
+	let e = De(), t = navigator.hardwareConcurrency ?? 8;
+	if (e !== void 0 && e <= 2 || t <= 2) return "bajo";
+	let n = typeof matchMedia < "u" && matchMedia("(pointer: coarse)").matches;
+	return e !== void 0 && e <= 4 || t <= 4 || n ? "medio" : "alto";
 }
-function De(e = Ee()) {
+function ke() {
+	return Oe() === "bajo";
+}
+function Ae(e = Oe()) {
 	let t = typeof window > "u" ? 1 : window.devicePixelRatio || 1;
-	return e ? Math.min(t, 1.25) : Math.min(Math.max(t, 1.5), 2);
+	return e === "bajo" ? Math.min(t, 1) : e === "medio" ? Math.min(t, 1.25) : Math.min(Math.max(t, 1.5), 2);
 }
 // src/mapa/mapa.tsx
-var Oe = "bm-ciudad-3d", ke = [
+var je = "bm-ciudad-3d", Me = [
 	"bm-complemento",
 	"bm-complemento-borde",
 	"bm-complemento-3d"
-], Ae = null, $ = (e) => ["!", [
+], Ne = null, $ = (e) => ["!", [
 	"in",
 	["get", "id"],
 	["literal", e]
-]], je = ["bm-lugares-movidos", "bm-lugares"], Me = [
+]], Pe = ["bm-lugares-movidos", "bm-lugares"], Fe = [
 	"bm-edificios-3d",
 	"bm-alturas-3d",
 	"bm-alturas-sombra",
 	"bm-alturas-seleccion"
-], Ne = {
+], Ie = {
 	"2d": [0, 0],
 	"2.5d": [58, 58],
 	"3d": [0, 85]
 };
-function Pe(e, t) {
-	let n = Ce.filter((t) => e.getLayer(t.layer)), r = e.queryRenderedFeatures(t, { layers: n.map((e) => e.layer) });
+function Le(e, t) {
+	let n = Te.filter((t) => e.getLayer(t.layer)), r = e.queryRenderedFeatures(t, { layers: n.map((e) => e.layer) });
 	for (let e of n) {
 		let t = r.find((t) => t.layer.id === e.layer), n = t?.properties?.id;
 		if (typeof n == "string") return {
@@ -2357,37 +2384,51 @@ function Pe(e, t) {
 	}
 	return null;
 }
-function Fe({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l, mostrarSimuladas: u, complemento: d, correcciones: f, onSeleccion: p, onMapa: m, onFallo: h, onCiudad: g }) {
-	let _ = o(null), v = o(null), y = o(null), b = o({
+function Re(e, t, n) {
+	let r = 0, i = 0, a = 0;
+	e.on("render", () => {
+		let o = performance.now(), s = o - r;
+		if (r = o, !(!e.isMoving() || s > 400) && (i++, s > 40 && a++, !(i < 45))) {
+			if (a / i > .5) {
+				n();
+				let r = e.getPixelRatio();
+				r > .85 && e.setPixelRatio(Math.max(.85, r - .25)), t.dataset.resolucion = e.getPixelRatio().toFixed(2);
+			}
+			i = 0, a = 0;
+		}
+	});
+}
+function ze({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l, mostrarSimuladas: u, complemento: d, correcciones: f, onSeleccion: p, onMapa: m, onFallo: h, onCiudad: g }) {
+	let _ = o(null), v = o(null), y = o(null), b = o(!1), S = o({
 		onSeleccion: p,
 		onMapa: m,
 		onFallo: h,
 		onCiudad: g
-	}), S = o(!1), C = o(e), ee = o(r), w = n !== "2d", T = !!e.ciudad.ciudad3d && c === "ciudad", E = w && T, [D, te] = s(!1), [O, ne] = s(!1), k = a(() => new Map((l?.features ?? []).map((e) => [String(e.properties?.id), e.properties])), [l]), A = o(k);
+	}), C = o(!1), w = o(e), T = o(r), E = n !== "2d", D = !!e.ciudad.ciudad3d && c === "ciudad", O = E && D, [k, ee] = s(!1), [A, j] = s(!1), M = a(() => new Map((l?.features ?? []).map((e) => [String(e.properties?.id), e.properties])), [l]), N = o(M);
 	return i(() => {
-		b.current = {
+		S.current = {
 			onSeleccion: p,
 			onMapa: m,
 			onFallo: h,
 			onCiudad: g
-		}, S.current = E, A.current = k;
+		}, C.current = O, N.current = M;
 	}, [
 		p,
 		m,
 		h,
 		g,
-		E,
-		k
+		O,
+		M
 	]), i(() => {
 		let e = _.current;
 		if (!e) return;
 		let t = !1, n, r = new ResizeObserver(() => n?.resize());
-		return r.observe(e), z(P(C.current.datos)).then((r) => {
+		return r.observe(e), V(I(w.current.datos)).then((r) => {
 			if (t) return;
-			let { ciudad: i } = C.current, [[a, o], [s, c]] = i.limites, l = Ae?.ciudad === i.id ? Ae : null, u = Ee();
+			let { ciudad: i } = w.current, [[a, o], [s, c]] = i.limites, l = Ne?.ciudad === i.id ? Ne : null, u = Oe(), d = u === "bajo";
 			n = new r.Map({
 				container: e,
-				style: we(ee.current, C.current),
+				style: Ee(T.current, w.current),
 				center: l?.center ?? i.centro,
 				zoom: l?.zoom ?? i.zoom.inicial,
 				pitch: l?.pitch ?? 0,
@@ -2398,19 +2439,21 @@ function Fe({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 				attributionControl: { compact: !0 },
 				dragRotate: !1,
 				pitchWithRotate: !0,
-				pixelRatio: De(u),
-				fadeDuration: u ? 0 : 200,
-				maxTileCacheSize: u ? 40 : null,
-				canvasContextAttributes: { antialias: !u }
-			}), v.current = n, n.touchZoomRotate.disableRotation(), n.getCanvas().setAttribute("aria-label", `Mapa urbano de ${C.current.ciudad.nombre}`), n.on("load", () => {
-				t || (e.dataset.ready = "true", te(!0), b.current.onMapa(n ?? null));
+				pixelRatio: Ae(u),
+				fadeDuration: d ? 0 : 200,
+				maxTileCacheSize: d ? 40 : null,
+				canvasContextAttributes: { antialias: !d }
+			}), v.current = n, e.dataset.nivel = u, Re(n, e, () => {
+				b.current = !0, y.current?.setLow(!0);
+			}), u !== "alto" && (b.current = !0), n.touchZoomRotate.disableRotation(), n.getCanvas().setAttribute("aria-label", `Mapa urbano de ${w.current.ciudad.nombre}`), n.on("load", () => {
+				t || (e.dataset.ready = "true", ee(!0), S.current.onMapa(n ?? null));
 			}), n.once("idle", () => {
-				!t && n?.getSource("bm-complemento") && i.complemento && n.getSource("bm-complemento").setData(N(`${i.id}/complemento.geojson`, C.current.datos));
+				!t && n?.getSource("bm-complemento") && i.complemento && n.getSource("bm-complemento").setData(F(`${i.id}/complemento.geojson`, w.current.datos));
 			}), n.on("moveend", () => {
 				if (!n) return;
 				let e = n.getCenter();
-				Ae = {
-					ciudad: C.current.ciudad.id,
+				Ne = {
+					ciudad: w.current.ciudad.id,
 					center: [e.lng, e.lat],
 					zoom: n.getZoom(),
 					pitch: n.getPitch()
@@ -2418,53 +2461,53 @@ function Fe({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 			}), n.on("idle", () => {
 				n && (e.dataset.zoom = n.getZoom().toFixed(2), e.dataset.pitch = n.getPitch().toFixed(0));
 			}), n.on("error", (e) => {
-				!t && !n?.loaded() && b.current.onFallo(), console.warn("bagis:", e.error?.message);
+				!t && !n?.loaded() && S.current.onFallo(), console.warn("bagis:", e.error?.message);
 			}), n.on("click", (e) => {
-				n && (S.current && y.current && !n.queryRenderedFeatures(e.point, { layers: je.filter((e) => n.getLayer(e)) })[0] ? y.current.pick(e.point.x, e.point.y).then((t) => {
-					b.current.onSeleccion(t ? {
+				n && (C.current && y.current && !n.queryRenderedFeatures(e.point, { layers: Pe.filter((e) => n.getLayer(e)) })[0] ? y.current.pick(e.point.x, e.point.y).then((t) => {
+					S.current.onSeleccion(t ? {
 						tabla: "edificio",
 						id: t,
 						propiedades: {
-							...A.current.get(t),
+							...N.current.get(t),
 							id: t
 						}
-					} : Pe(n, e.point));
-				}) : b.current.onSeleccion(Pe(n, e.point)));
+					} : Le(n, e.point));
+				}) : S.current.onSeleccion(Le(n, e.point)));
 			}), n.on("mousemove", (e) => {
 				if (!n) return;
-				let t = Ce.map((e) => e.layer).filter((e) => n.getLayer(e) && e !== "bm-terreno" && e !== "bm-usos");
+				let t = Te.map((e) => e.layer).filter((e) => n.getLayer(e) && e !== "bm-terreno" && e !== "bm-usos");
 				n.getCanvas().style.cursor = n.queryRenderedFeatures(e.point, { layers: t }).length ? "pointer" : "";
 			});
 		}).catch(() => {
-			t || b.current.onFallo();
+			t || S.current.onFallo();
 		}), () => {
-			t = !0, r.disconnect(), b.current.onMapa(null), n?.remove(), v.current = null, y.current = null;
+			t = !0, r.disconnect(), S.current.onMapa(null), n?.remove(), v.current = null, y.current = null;
 		};
 	}, []), i(() => {
 		let t = v.current;
-		if (!t || !D || !T) return;
+		if (!t || !k || !D) return;
 		let n = !0;
-		return b.current.onCiudad?.({ estado: "cargando" }), import("./city-layer-D_12Askz.js").then(({ CityLayer: r }) => {
+		return S.current.onCiudad?.({ estado: "cargando" }), import("./city-layer-DsFfI6Dd.js").then(({ CityLayer: r }) => {
 			if (n && v.current === t) {
 				if (!y.current) {
 					let n = new r(e.ciudad.centro);
-					n.onStats = (e) => b.current.onCiudad?.({
+					n.onStats = (e) => S.current.onCiudad?.({
 						estado: "lista",
 						stats: e
-					}), n.onError = () => b.current.onCiudad?.({ estado: "error" }), t.addLayer(n, "bm-complemento-seleccion"), t.setLayoutProperty(Oe, "visibility", "none"), y.current = n, ne(!0);
+					}), n.onError = () => S.current.onCiudad?.({ estado: "error" }), t.addLayer(n, "bm-complemento-seleccion"), t.setLayoutProperty(je, "visibility", "none"), b.current && n.setLow(!0), y.current = n, j(!0);
 				}
-				y.current.load(N(`${e.ciudad.id}/ciudad3d.json`, e.datos));
+				y.current.load(F(`${e.ciudad.id}/ciudad3d.json`, e.datos));
 			}
-		}).catch(() => b.current.onCiudad?.({ estado: "error" })), () => {
+		}).catch(() => S.current.onCiudad?.({ estado: "error" })), () => {
 			n = !1;
 		};
 	}, [
+		k,
 		D,
-		T,
 		e
 	]), i(() => {
 		let e = v.current;
-		if (!e || !D) return;
+		if (!e || !k) return;
 		let n = (e) => t?.tabla === e ? t.id : "";
 		e.setFilter("bm-seleccion-area", [
 			"==",
@@ -2481,14 +2524,14 @@ function Fe({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 		]), y.current?.setSelected(n("edificio"));
 	}, [
 		t,
-		D,
-		O
+		k,
+		A
 	]), i(() => {
 		let t = v.current;
-		if (!t || !D) return;
-		let n = we(r, e);
+		if (!t || !k) return;
+		let n = Ee(r, e);
 		for (let e of n.layers) if (t.getLayer(e.id) && "paint" in e) for (let [n, r] of Object.entries(e.paint ?? {})) t.setPaintProperty(e.id, n, r);
-		let i = M[r].palette;
+		let i = P[r].palette;
 		y.current?.setTheme({
 			night: i.noche,
 			saturation: i.saturacion,
@@ -2498,22 +2541,22 @@ function Fe({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 	}, [
 		r,
 		e,
-		D,
-		O
+		k,
+		A
 	]), i(() => {
 		let e = v.current;
-		e && D && l && e.getSource("bm-alturas").setData(l);
-	}, [l, D]), i(() => {
+		e && k && l && e.getSource("bm-alturas").setData(l);
+	}, [l, k]), i(() => {
 		let e = v.current;
-		e && D && d && e.getSource("bm-complemento").setData(d);
-	}, [d, D]), i(() => {
+		e && k && d && e.getSource("bm-complemento").setData(d);
+	}, [d, k]), i(() => {
 		let e = v.current;
-		if (!e || !D) return;
+		if (!e || !k) return;
 		let t = f?.ocultos.edificio_complemento ?? [];
-		for (let n of ke) e.getLayer(n) && e.setFilter(n, t.length ? $(t) : null);
-	}, [f, D]), i(() => {
+		for (let n of Me) e.getLayer(n) && e.setFilter(n, t.length ? $(t) : null);
+	}, [f, k]), i(() => {
 		let e = v.current;
-		if (!e || !D) return;
+		if (!e || !k) return;
 		let t = f?.ocultos.edificio ?? [];
 		for (let n of [
 			"bm-edificios",
@@ -2534,11 +2577,11 @@ function Fe({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 		e.getSource("bm-lugares-movidos").setData(f?.lugaresMovidos ?? i), e.getSource("bm-agregados").setData(f?.edificiosAgregados ?? i), y.current?.setHidden(t);
 	}, [
 		f,
-		D,
-		O
+		k,
+		A
 	]), i(() => {
 		let e = v.current;
-		if (!e || !D) return;
+		if (!e || !k) return;
 		let n = $(f?.ocultos.edificio ?? []), r = u ? ["all", n] : [
 			"all",
 			n,
@@ -2561,31 +2604,30 @@ function Fe({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 		u,
 		t,
 		f,
-		D,
-		O
+		k,
+		A
 	]), i(() => {
 		let e = v.current;
-		if (!e || !D) return;
-		for (let t of Me) e.setLayoutProperty(t, "visibility", w && !E ? "visible" : "none");
-		for (let t of ["bm-complemento-3d", "bm-agregados-3d"]) e.setLayoutProperty(t, "visibility", w ? "visible" : "none");
-		e.getLayer(Oe) && e.setLayoutProperty(Oe, "visibility", E ? "visible" : "none");
-		for (let t of ["bm-arboles", "bm-arboles-sombra"]) e.getLayer(t) && e.setLayoutProperty(t, "visibility", w && !E ? "visible" : "none");
-		e.getLayer("bm-edificios-sombra") && e.setLayoutProperty("bm-edificios-sombra", "visibility", E ? "none" : "visible"), E && y.current?.rise(), e.getLayer("bm-lugares") && e.setLayerZoomRange("bm-lugares", E ? 18.4 : 15.5, 24), e.getLayer("bm-lugares-texto") && e.setLayerZoomRange("bm-lugares-texto", E ? 18.4 : 16, 24), w ? (e.dragRotate.enable(), e.touchZoomRotate.enableRotation(), e.touchPitch.enable()) : (e.dragRotate.disable(), e.touchZoomRotate.disableRotation(), e.touchPitch.disable());
-		let [t, r] = Ne[n], i = n === "3d" ? Math.max(e.getPitch(), 68) : t;
+		if (!e || !k) return;
+		for (let t of Fe) e.setLayoutProperty(t, "visibility", E && !O ? "visible" : "none");
+		e.setLayoutProperty("bm-complemento-3d", "visibility", E && !O ? "visible" : "none"), e.setLayoutProperty("bm-agregados-3d", "visibility", E ? "visible" : "none"), e.getLayer(je) && e.setLayoutProperty(je, "visibility", O ? "visible" : "none");
+		for (let t of ["bm-arboles", "bm-arboles-sombra"]) e.getLayer(t) && e.setLayoutProperty(t, "visibility", E && !O ? "visible" : "none");
+		e.getLayer("bm-edificios-sombra") && e.setLayoutProperty("bm-edificios-sombra", "visibility", O ? "none" : "visible"), O && y.current?.rise(), e.getLayer("bm-lugares") && e.setLayerZoomRange("bm-lugares", O ? 18.4 : 15.5, 24), e.getLayer("bm-lugares-texto") && e.setLayerZoomRange("bm-lugares-texto", O ? 18.4 : 16, 24), E ? (e.dragRotate.enable(), e.touchZoomRotate.enableRotation(), e.touchPitch.enable()) : (e.dragRotate.disable(), e.touchZoomRotate.disableRotation(), e.touchPitch.disable());
+		let [t, r] = Ie[n], i = n === "3d" ? Math.max(e.getPitch(), 68) : t;
 		e.setMinPitch(0), e.setMaxPitch(85), e.easeTo({
 			pitch: i,
-			bearing: w ? e.getBearing() || -20 : 0,
-			zoom: w ? Math.max(16.2, e.getZoom()) : e.getZoom(),
+			bearing: E ? e.getBearing() || -20 : 0,
+			zoom: E ? Math.max(16.2, e.getZoom()) : e.getZoom(),
 			duration: 900
 		}), e.once("moveend", () => {
 			e.setMinPitch(t), e.setMaxPitch(r);
 		});
 	}, [
 		n,
-		w,
 		E,
-		D,
-		O
+		O,
+		k,
+		A
 	]), /* @__PURE__ */ x("div", {
 		ref: _,
 		className: "bagis-map",
@@ -2593,134 +2635,134 @@ function Fe({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 		"data-ready": "false",
 		"data-theme": r,
 		"data-modo": n,
-		"data-modo3d": T ? "ciudad" : "clasico"
+		"data-modo3d": D ? "ciudad" : "clasico"
 	});
 }
 // src/bagis.tsx
-function Ie({ datos: e = ae, ciudad: t = oe, temaInicial: n = A, tema: c, onTema: l, vistaInicial: u = "2d", vista: d, onVista: f, modo3dInicial: p = "clasico", modo3d: m, onModo3d: h, leyenda: g = !0, controles: _ = !0, selectorTema: v = !0, ficha: y = !0, alturasModeladas: C = !0, onSeleccion: w, onMapa: T, children: E, className: D }) {
-	let [te, ne] = s(null), [k, j] = s(null), [M, N] = s(n), [se, ce] = s(u), [P, le] = s(C), [F, ue] = s(!1), [I, L] = s(p), [R, me] = s(null), z = c ?? M, B = d ?? se, V = m ?? I, H = B !== "2d", U = de(e, t), W = fe(e, t, H), G = pe(e, t), K = a(() => U.datos ? {
+function Be({ datos: e = re, ciudad: t = ie, temaInicial: n = M, tema: c, onTema: l, vistaInicial: u = "2d", vista: d, onVista: f, modo3dInicial: p = "clasico", modo3d: m, onModo3d: h, leyenda: g = !0, controles: _ = !0, selectorTema: v = !0, ficha: y = !0, alturasModeladas: C = !0, onSeleccion: T, onMapa: E, children: D, className: O }) {
+	let [k, A] = s(null), [j, N] = s(null), [P, F] = s(n), [ae, oe] = s(u), [I, se] = s(C), [L, ce] = s(!1), [R, z] = s(p), [B, fe] = s(null), V = c ?? P, H = d ?? ae, U = m ?? R, W = H !== "2d", G = le(e, t), K = ue(e, t, W), q = de(e, t), J = a(() => G.datos ? {
 		datos: e,
-		ciudad: U.datos
-	} : null, [e, U.datos]), q = o({
-		onSeleccion: w,
-		onMapa: T
+		ciudad: G.datos
+	} : null, [e, G.datos]), Y = o({
+		onSeleccion: T,
+		onMapa: E
 	});
 	i(() => {
-		q.current = {
-			onSeleccion: w,
-			onMapa: T
+		Y.current = {
+			onSeleccion: T,
+			onMapa: E
 		};
-	}, [w, T]);
-	let J = r((e) => {
-		j(e), q.current.onSeleccion?.(e);
-	}, []), Y = r((e) => {
-		ne(e), q.current.onMapa?.(e);
-	}, []), he = r(() => ue(!0), []), ge = (e) => {
-		N(e), l?.(e);
-	}, X = (e) => {
-		ce(e), f?.(e);
+	}, [T, E]);
+	let pe = r((e) => {
+		N(e), Y.current.onSeleccion?.(e);
+	}, []), X = r((e) => {
+		A(e), Y.current.onMapa?.(e);
+	}, []), me = r(() => ce(!0), []), he = (e) => {
+		F(e), l?.(e);
+	}, ge = (e) => {
+		oe(e), f?.(e);
 	}, _e = (e) => {
-		L(e), h?.(e);
-	}, Z = !!U.datos?.ciudad3d && V === "ciudad", ve = a(() => {
+		z(e), h?.(e);
+	}, ve = !!G.datos?.ciudad3d && U === "ciudad", ye = a(() => {
 		let e = {
 			estimada: 0,
 			simulada: 0
 		};
-		for (let t of W.datos?.features ?? []) {
+		for (let t of K.datos?.features ?? []) {
 			let n = t.properties?.tipo;
 			n in e && (e[n] += 1);
 		}
 		return e;
-	}, [W.datos]), Q = a(() => {
-		if (k?.tabla !== "edificio" || k.propiedades.altura_m !== void 0) return k;
-		let e = W.datos?.features.find((e) => e.properties?.id === k.id);
+	}, [K.datos]), Z = a(() => {
+		if (j?.tabla !== "edificio" || j.propiedades.altura_m !== void 0) return j;
+		let e = K.datos?.features.find((e) => e.properties?.id === j.id);
 		return e ? {
-			...k,
+			...j,
 			propiedades: {
-				...k.propiedades,
+				...j.propiedades,
 				...e.properties
 			}
-		} : k;
-	}, [k, W.datos]);
+		} : j;
+	}, [j, K.datos]);
 	return /* @__PURE__ */ S("div", {
-		className: `bagis${D ? ` ${D}` : ""}`,
-		"aria-label": `Mapa urbano de ${U.datos?.nombre ?? ""}`,
+		className: `bagis${O ? ` ${O}` : ""}`,
+		"aria-label": `Mapa urbano de ${G.datos?.nombre ?? ""}`,
 		children: [
-			K && /* @__PURE__ */ x(Fe, {
-				origen: K,
-				seleccion: k,
-				vista: B,
-				tema: z,
-				modo3d: V,
-				alturas: W.datos,
-				mostrarSimuladas: P,
-				correcciones: G.datos,
-				onSeleccion: J,
-				onMapa: Y,
-				onFallo: he,
-				onCiudad: me
-			}, `${e}|${K.ciudad.id}`),
-			_ && U.datos && /* @__PURE__ */ x(ee, {
-				ciudad: U.datos,
-				mapa: te,
-				vista: B,
-				onVista: X,
-				modo3d: V,
+			J && /* @__PURE__ */ x(ze, {
+				origen: J,
+				seleccion: j,
+				vista: H,
+				tema: V,
+				modo3d: U,
+				alturas: K.datos,
+				mostrarSimuladas: I,
+				correcciones: q.datos,
+				onSeleccion: pe,
+				onMapa: X,
+				onFallo: me,
+				onCiudad: fe
+			}, `${e}|${J.ciudad.id}`),
+			_ && G.datos && /* @__PURE__ */ x(w, {
+				ciudad: G.datos,
+				mapa: k,
+				vista: H,
+				onVista: ge,
+				modo3d: U,
 				onModo3d: _e
 			}),
-			v && /* @__PURE__ */ x(ie, {
-				tema: z,
-				onCambio: ge
+			v && /* @__PURE__ */ x(ne, {
+				tema: V,
+				onCambio: he
 			}),
-			g && /* @__PURE__ */ x(re, {
-				tema: z,
-				vista: B,
-				ciudad3d: Z
+			g && /* @__PURE__ */ x(te, {
+				tema: V,
+				vista: H,
+				ciudad3d: ve
 			}),
-			H && /* @__PURE__ */ S("details", {
+			W && /* @__PURE__ */ S("details", {
 				className: "bagis-height-notice",
 				children: [
-					/* @__PURE__ */ S("summary", { children: [B === "3d" ? "Vista 3D libre" : "Vista 2.5D", " · alturas"] }),
-					B === "3d" && /* @__PURE__ */ x("span", {
+					/* @__PURE__ */ S("summary", { children: [H === "3d" ? "Vista 3D libre" : "Vista 2.5D", " · alturas"] }),
+					H === "3d" && /* @__PURE__ */ x("span", {
 						className: "bagis-height-observed",
 						children: "Gira e inclina con clic derecho o Ctrl + arrastrar; en pantalla táctil, con dos dedos."
 					}),
-					Z && /* @__PURE__ */ x("span", {
+					ve && /* @__PURE__ */ x("span", {
 						className: "bagis-height-observed",
 						"data-testid": "bagis-estado-ciudad",
-						children: R?.estado === "error" ? "No se pudo armar la ciudad 3D. Los volúmenes simples siguen disponibles." : R?.estado === "lista" && R.stats ? `Ciudad 3D: ${R.stats.edificios.toLocaleString("es-PE")} edificios, ${R.stats.arboles.toLocaleString("es-PE")} árboles por satélite y ${R.stats.vehiculos} vehículos de ejemplo` : "Armando la ciudad 3D…"
+						children: B?.estado === "error" ? "No se pudo armar la ciudad 3D. Los volúmenes simples siguen disponibles." : B?.estado === "lista" && B.stats ? `Ciudad 3D: ${B.stats.edificios.toLocaleString("es-PE")} edificios, ${B.stats.arboles.toLocaleString("es-PE")} árboles por satélite y ${B.stats.vehiculos} vehículos de ejemplo` : "Armando la ciudad 3D…"
 					}),
-					W.error ? /* @__PURE__ */ S(b, { children: [
+					K.error ? /* @__PURE__ */ S(b, { children: [
 						"No se pudieron cargar las alturas.",
 						" ",
 						/* @__PURE__ */ x("button", {
 							type: "button",
-							onClick: W.reintentar,
+							onClick: K.reintentar,
 							children: "Reintentar"
 						})
-					] }) : W.cargando ? "Cargando alturas…" : /* @__PURE__ */ S(b, { children: [/* @__PURE__ */ S("span", {
+					] }) : K.cargando ? "Cargando alturas…" : /* @__PURE__ */ S(b, { children: [/* @__PURE__ */ S("span", {
 						className: "bagis-height-observed",
 						children: [
-							U.datos?.alturas?.fuente ?? "Observadas",
+							G.datos?.alturas?.fuente ?? "Observadas",
 							":",
 							" ",
-							ve.estimada.toLocaleString("es-PE")
+							ye.estimada.toLocaleString("es-PE")
 						]
 					}), /* @__PURE__ */ S("label", {
 						className: "bagis-height-simulated",
 						children: [
 							/* @__PURE__ */ x("input", {
 								type: "checkbox",
-								checked: P,
-								onChange: (e) => le(e.target.checked)
+								checked: I,
+								onChange: (e) => se(e.target.checked)
 							}),
 							"Modeladas: ",
-							ve.simulada.toLocaleString("es-PE")
+							ye.simulada.toLocaleString("es-PE")
 						]
 					})] })
 				]
 			}),
-			(F || U.error) && /* @__PURE__ */ S("div", {
+			(L || G.error) && /* @__PURE__ */ S("div", {
 				className: "bagis-failure",
 				role: "alert",
 				children: [
@@ -2732,12 +2774,12 @@ function Ie({ datos: e = ae, ciudad: t = oe, temaInicial: n = A, tema: c, onTema
 					"."
 				]
 			}),
-			y && Q && /* @__PURE__ */ x(O, {
-				seleccion: Q,
-				onCerrar: () => J(null)
-			}, `${Q.tabla}-${Q.id}`),
-			E
+			y && Z && /* @__PURE__ */ x(ee, {
+				seleccion: Z,
+				onCerrar: () => pe(null)
+			}, `${Z.tabla}-${Z.id}`),
+			D
 		]
 	});
 }
-export { Ie as Bagis, oe as CIUDAD_POR_DEFECTO, ae as DATOS_POR_DEFECTO, A as DEFAULT_THEME, re as Leyenda, M as MAP_THEMES, Fe as Mapa, Ce as SELECTABLE_LAYERS, B as SOURCE, k as THEME_NAMES, P as WORKER_URL, we as buildStyle, N as dataUrl, Ee as equipoLiviano, z as loadMapRuntime, De as resolucionMapa, de as useCiudad };
+export { Be as Bagis, ie as CIUDAD_POR_DEFECTO, re as DATOS_POR_DEFECTO, M as DEFAULT_THEME, te as Leyenda, P as MAP_THEMES, ze as Mapa, Te as SELECTABLE_LAYERS, H as SOURCE, j as THEME_NAMES, I as WORKER_URL, Ee as buildStyle, F as dataUrl, ke as equipoLiviano, V as loadMapRuntime, Ae as resolucionMapa, le as useCiudad };

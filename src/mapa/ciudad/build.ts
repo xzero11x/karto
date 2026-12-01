@@ -284,8 +284,8 @@ export function buildBuildings(data: CityBundleData, hidden: ReadonlySet<string>
   const skirtSorter = new ChunkSorter(1);
   const { ids, pisos, tipos, geometrias } = data.edificios;
   const special = specialBuildings(data);
-  // Centro consolidado: alrededor de la Plaza de Armas dominan los edificios de 2 a 4 pisos con
-  // azotea de concreto, columnas a la vista y comercio abajo; hacia los bordes, casas bajas.
+  // Bagua es de casas bajas: casi todo es de un piso con techo de calamina. Cerca de la Plaza de
+  // Armas aparecen algunas de dos pisos con azotea; tres o más pisos son raros.
   const plazaDm = data.suelo?.puntos?.plaza;
   const plaza: P | null = plazaDm ? [plazaDm[0]! / 10, plazaDm[1]! / 10] : null;
   const CENTRO_M = 480;
@@ -298,7 +298,12 @@ export function buildBuildings(data: CityBundleData, hidden: ReadonlySet<string>
     if (kind === 'piscina' || kind === 'plaza') return;
     shown++;
     const r = rand(hash(id));
+    // Alturas modeladas: dos pisos solo en una de cada cuatro. Alturas observadas por satélite:
+    // hasta dos pisos, y tres solo cuando el satélite ve tres o más y en pocos casos.
+    const r0 = rand(hash(id + ':pisos'));
     let floors = Math.max(1, pisos[b] ?? 1);
+    if (tipos[b] === 1) floors = floors >= 2 && r0() < 0.25 ? 2 : 1;
+    else floors = floors >= 3 && r0() < 0.35 ? 3 : Math.min(floors, 2);
     let roof = roofIndex(id);
     // Cercanía al centro (1 en la plaza, 0 desde CENTRO_M).
     let centro = 0;
@@ -316,10 +321,8 @@ export function buildBuildings(data: CityBundleData, hidden: ReadonlySet<string>
     }
     if (!kind && centro > 0 && tipos[b] === 1) {
       const rc = rand(hash(id + ':centro'));
-      if (rc() < 0.25 + 0.65 * centro) roof = rc() < 0.62 ? 3 : 5;
-      if (rc() < 0.85 * centro) floors = Math.max(floors, 2);
-      if (rc() < 0.6 * centro) floors = Math.max(floors, 3);
-      if (rc() < 0.3 * centro) floors = 4;
+      if (rc() < 0.3 * centro) roof = rc() < 0.7 ? 3 : 5;
+      if (rc() < 0.4 * centro) floors = Math.max(floors, 2);
     }
     if (floors >= 3 && !SLAB.has(roof)) roof = 3;
     // Coliseo: nave alta con bóveda de calamina; mercado: nave alta de calamina.
@@ -342,7 +345,7 @@ export function buildBuildings(data: CityBundleData, hidden: ReadonlySet<string>
       floors = 2;
       roof = 6;
     } else if (kind === 'municipalidad') {
-      floors = Math.max(floors, 5);
+      floors = Math.min(Math.max(floors, 3), 4);
       roof = 3;
     } else if (kind === 'comisaria') {
       floors = Math.max(floors, 2);
@@ -363,19 +366,19 @@ export function buildBuildings(data: CityBundleData, hidden: ReadonlySet<string>
     }
     const slab = SLAB.has(roof);
     // Pared condicionada al techo para que el conjunto respete el censo: bajo losa siempre hay
-    // ladrillo o bloque (visto, tarrajeado o concreto); bajo calamina o fibrocemento, 30 %
-    // ladrillo, 62 % adobe, 5,5 % quincha y el resto madera, calamina o estera.
+    // ladrillo o bloque (visto, tarrajeado o concreto); bajo calamina o fibrocemento, 22 %
+    // ladrillo, 56 % adobe, 16 % quincha y el resto madera, calamina o estera.
     const m = r();
     let material: number;
     let earth = false;
     if (kind) material = vault ? MATERIAL.concrete : MATERIAL.painted;
     else if (slab)
       material = m < 0.38 ? MATERIAL.brick : m < 0.95 ? MATERIAL.painted : MATERIAL.concrete;
-    else if (m < 0.3) material = r() < 0.5 ? MATERIAL.brick : MATERIAL.painted;
-    else if (m < 0.92) {
+    else if (m < 0.22) material = r() < 0.5 ? MATERIAL.brick : MATERIAL.painted;
+    else if (m < 0.78) {
       earth = true;
-      material = r() < 0.5 ? MATERIAL.adobe : MATERIAL.painted;
-    } else if (m < 0.975) {
+      material = r() < 0.55 ? MATERIAL.adobe : MATERIAL.painted;
+    } else if (m < 0.94) {
       earth = true;
       material = MATERIAL.quincha;
     } else {

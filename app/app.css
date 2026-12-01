@@ -1,5 +1,6 @@
 /* Hallmark · v2.0.0 · shape: app screen · genre: modern-minimal · theme: custom (utilitarian municipal GIS) · posture: restrained · nav: side panel · footer: panel credits · hero: none, the map is the screen · signature: the city map at full bleed with one working panel */
 /* critique: the map is the page, the panel only searches, explains a selection and switches view and style; no hero, no marketing copy */
+/* answered: F7, the owner asked for round shapes with no corners, so the search field, the view toggle and the map buttons are pills */
 
 :root {
   --paper: #f3f2ec;
@@ -14,8 +15,10 @@
   --focus: #0b66f5;
   --shadow: 0 8px 24px rgb(23 32 27 / 14%);
   --font: 'Public Sans', system-ui, sans-serif;
-  --radius: 10px;
-  --radius-sm: 7px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --pill: 999px;
+  --radius-sm: 12px;
   --panel: 360px;
 }
 
@@ -91,7 +94,7 @@ input {
   gap: 8px;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--pill);
   background: var(--surface);
   cursor: pointer;
 }
@@ -113,7 +116,7 @@ input {
   gap: 8px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--pill);
   background: var(--paper);
   color: var(--ink-soft);
 }
@@ -224,7 +227,7 @@ input {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 4px;
-  border-radius: var(--radius);
+  border-radius: var(--pill);
   background: var(--paper);
   border: 1px solid var(--line);
 }
@@ -240,7 +243,7 @@ input {
 .segmentos button {
   padding: 8px 4px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--pill);
   background: transparent;
   cursor: pointer;
   font-weight: 500;
@@ -261,6 +264,16 @@ input {
   font-size: 15px;
   line-height: 1.4;
   cursor: pointer;
+}
+.interruptor small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.interruptor:has(input:disabled) {
+  cursor: not-allowed;
+  color: var(--ink-soft);
 }
 .interruptor input {
   width: 18px;
@@ -297,7 +310,7 @@ input {
   flex: none;
   width: 22px;
   height: 22px;
-  border-radius: 5px;
+  border-radius: 50%;
   border: 1px solid var(--line);
 }
 
@@ -316,6 +329,14 @@ input {
   position: relative;
   min-width: 0;
 }
+/* Controles propios de MapLibre también redondeados. */
+.lienzo .maplibregl-ctrl-attrib.maplibregl-compact,
+.lienzo .maplibregl-ctrl-attrib-button {
+  border-radius: var(--pill);
+}
+.lienzo .bagis-height-notice {
+  border-radius: var(--radius-sm);
+}
 .mandos {
   position: absolute;
   z-index: 3;
@@ -323,7 +344,7 @@ input {
   right: 16px;
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius);
+  border-radius: var(--pill);
   background: var(--surface);
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -381,7 +402,7 @@ button:disabled {
     gap: 16px;
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
     border-right: 0;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     box-shadow: var(--shadow);
   }
   .marca h1 {
@@ -409,6 +430,12 @@ button:disabled {
     bottom: auto;
     right: auto;
     left: 0;
+  }
+  .lienzo .bagis-height-notice {
+    top: calc(12px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 48px;
+    max-width: calc(100% - 120px);
   }
   .mandos {
     top: calc(12px + env(safe-area-inset-top));

@@ -5,7 +5,7 @@ import { Ficha } from './componentes/ficha';
 import { Leyenda } from './componentes/leyenda';
 import { SelectorEstilo } from './componentes/selector-estilo';
 import { CIUDAD_POR_DEFECTO, DATOS_POR_DEFECTO, type Origen } from './config';
-import { useAlturas, useCiudad, useComplemento, useCorrecciones } from './datos';
+import { useAlturas, useCiudad, useCorrecciones } from './datos';
 import { Mapa, type EstadoCiudad } from './mapa/mapa';
 import { DEFAULT_THEME, type MapTheme } from './mapa/themes';
 import type { Modo3d, Seleccion, Vista } from './tipos';
@@ -88,7 +88,6 @@ export function Bagis({
 
   const ciudad = useCiudad(datos, ciudadId);
   const alturas = useAlturas(datos, ciudadId, mode3d);
-  const complemento = useComplemento(datos, ciudadId);
   const correcciones = useCorrecciones(datos, ciudadId);
   const origen = useMemo<Origen | null>(
     () => (ciudad.datos ? { datos, ciudad: ciudad.datos } : null),
@@ -156,7 +155,6 @@ export function Bagis({
           modo3d={modo3d}
           alturas={alturas.datos}
           mostrarSimuladas={mostrarSimuladas}
-          complemento={complemento.datos}
           correcciones={correcciones.datos}
           onSeleccion={elegir}
           onMapa={listo}

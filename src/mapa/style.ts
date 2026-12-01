@@ -251,7 +251,7 @@ const placeColor = (P: Colors): ExpressionSpecification => [
 ];
 
 /** Estilo completo del mapa; `origen` indica dónde están las teselas y las fuentes de la ciudad. */
-export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): StyleSpecification {
+function estiloBase(theme: MapTheme, origen?: Origen): StyleSpecification {
   const PALETTE = MAP_THEMES[theme].palette;
   const roadColor: ExpressionSpecification = [
     'match',
@@ -1077,3 +1077,16 @@ export const SELECTABLE_LAYERS: {
   { layer: 'bm-manzanas', tabla: 'manzana' },
   { layer: 'bm-terreno', tabla: 'terreno' },
 ];
+
+/** Estilo completo del mapa para un tema. Todas las líneas doblan y terminan en curva, sin puntas. */
+export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): StyleSpecification {
+  const style = estiloBase(theme, origen);
+  return {
+    ...style,
+    layers: style.layers.map((layer) =>
+      layer.type === 'line'
+        ? { ...layer, layout: { ...layer.layout, 'line-join': 'round', 'line-cap': 'round' } }
+        : layer,
+    ),
+  };
+}

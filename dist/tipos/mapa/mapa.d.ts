@@ -3,7 +3,7 @@ import type { Map as MapLibreMap } from 'maplibre-gl';
 import { type Origen } from '../config';
 import type { Correcciones, Modo3d, Seleccion, Vista } from '../tipos';
 import { type MapTheme } from './themes';
-import { type CityStats } from './ciudad/city-layer';
+import type { CityStats } from './ciudad/city-layer';
 /** Estado de la ciudad 3D detallada (se descarga y arma en segundo plano). */
 export interface EstadoCiudad {
     estado: 'cargando' | 'lista' | 'error';

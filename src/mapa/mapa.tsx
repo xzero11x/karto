@@ -10,8 +10,14 @@ import { loadMapRuntime } from './runtime';
 import { WORKER_URL, dataUrl, type Origen } from '../config';
 import type { Correcciones, Modo3d, Seleccion, Tabla, Vista } from '../tipos';
 import { MAP_THEMES, type MapTheme } from './themes';
-import { CITY_LAYER, CityLayer, type CityStats } from './ciudad/city-layer';
+import type { CityLayer, CityStats } from './ciudad/city-layer';
 import { buildStyle, SELECTABLE_LAYERS } from './style';
+import { equipoLiviano, resolucionMapa } from '../equipo';
+
+/** Id de la capa de la ciudad 3D (el módulo se descarga solo al pedir esa vista). */
+const CITY_LAYER = 'bm-ciudad-3d';
+/** Capas de las huellas complementarias. */
+const COMPLEMENTO = ['bm-complemento', 'bm-complemento-borde', 'bm-complemento-3d'];
 
 // Visor MapLibre de bagis: teselas PMTiles propias, temas, 2D / 2.5D / 3D y alturas.
 // Los id de capa (bm-*) son estables: quien use el mapa puede añadir capas antes de 'bm-calles-texto'.
@@ -109,6 +115,7 @@ export function Mapa({
   const conCiudad = Boolean(origen.ciudad.ciudad3d) && modo3d === 'ciudad';
   const ciudad3d = mode3d && conCiudad;
   const [ready, setReady] = useState(false);
+  const [ciudadLista, setCiudadLista] = useState(false);
   // Propiedades de cada edificio con altura: la ciudad 3D elige por id y la ficha las necesita.
   const porId = useMemo(
     () => new Map((alturas?.features ?? []).map((f) => [String(f.properties?.id), f.properties])),
@@ -136,6 +143,7 @@ export function Mapa({
         const [[w, s], [e, n]] = ciudad.limites;
         // La cámara recordada solo vale para la misma ciudad.
         const previa = camera?.ciudad === ciudad.id ? camera : null;
+        const liviano = equipoLiviano();
         map = new maplibre.Map({
           container: element,
           style: buildStyle(temaRef.current, origenRef.current),
@@ -153,7 +161,12 @@ export function Mapa({
           dragRotate: false,
           // Arrastrar con el botón derecho (o Ctrl) gira e inclina; cada vista limita la inclinación.
           pitchWithRotate: true,
-          fadeDuration: 250,
+          // Celulares de poca memoria: menos píxeles, sin fundidos y menos teselas en memoria.
+          pixelRatio: resolucionMapa(liviano),
+          fadeDuration: liviano ? 0 : 200,
+          maxTileCacheSize: liviano ? 40 : null,
+          // Bordes suaves en los volúmenes 3D donde el equipo lo aguanta.
+          canvasContextAttributes: { antialias: !liviano },
         });
         mapRef.current = map;
         map.touchZoomRotate.disableRotation();
@@ -162,18 +175,16 @@ export function Mapa({
           .setAttribute('aria-label', `Mapa urbano de ${origenRef.current.ciudad.nombre}`);
         map.on('load', () => {
           if (disposed) return;
-          // Ciudad 3D detallada (capa propia sobre WebGL2): solo si la ciudad trae su paquete.
-          if (ciudad.ciudad3d) {
-            const city = new CityLayer(ciudad.centro);
-            city.onStats = (stats) => callbacks.current.onCiudad?.({ estado: 'lista', stats });
-            city.onError = () => callbacks.current.onCiudad?.({ estado: 'error' });
-            map!.addLayer(city, 'bm-complemento-seleccion');
-            map!.setLayoutProperty(CITY_LAYER, 'visibility', 'none');
-            cityRef.current = city;
-          }
           element.dataset.ready = 'true';
           setReady(true);
           callbacks.current.onMapa(map ?? null);
+        });
+        // Las huellas complementarias se leen en el worker de MapLibre cuando el mapa ya se ve.
+        map.once('idle', () => {
+          if (!disposed && map?.getSource('bm-complemento') && ciudad.complemento)
+            (map.getSource('bm-complemento') as GeoJSONSource).setData(
+              dataUrl(`${ciudad.id}/complemento.geojson`, origenRef.current.datos),
+            );
         });
         map.on('moveend', () => {
           if (!map) return;
@@ -238,11 +249,31 @@ export function Mapa({
     };
   }, []);
 
-  // El paquete de la ciudad 3D se pide al elegir ese modo y se arma en un worker.
+  // La ciudad 3D (código, worker y paquete) se descarga solo al elegir ese modo y se arma en un
+  // worker. Hasta entonces no ocupa memoria.
   useEffect(() => {
-    if (!ready || !conCiudad || !cityRef.current) return;
+    const map = mapRef.current;
+    if (!map || !ready || !conCiudad) return;
+    let vivo = true;
     callbacks.current.onCiudad?.({ estado: 'cargando' });
-    cityRef.current.load(dataUrl(`${origen.ciudad.id}/ciudad3d.json`, origen.datos));
+    void import('./ciudad/city-layer')
+      .then(({ CityLayer: Capa }) => {
+        if (!vivo || mapRef.current !== map) return;
+        if (!cityRef.current) {
+          const city = new Capa(origen.ciudad.centro);
+          city.onStats = (stats) => callbacks.current.onCiudad?.({ estado: 'lista', stats });
+          city.onError = () => callbacks.current.onCiudad?.({ estado: 'error' });
+          map.addLayer(city, 'bm-complemento-seleccion');
+          map.setLayoutProperty(CITY_LAYER, 'visibility', 'none');
+          cityRef.current = city;
+          setCiudadLista(true);
+        }
+        cityRef.current.load(dataUrl(`${origen.ciudad.id}/ciudad3d.json`, origen.datos));
+      })
+      .catch(() => callbacks.current.onCiudad?.({ estado: 'error' }));
+    return () => {
+      vivo = false;
+    };
   }, [ready, conCiudad, origen]);
 
   // Resalta el elemento seleccionado (edificio, huella complementaria o vía).
@@ -254,7 +285,7 @@ export function Mapa({
     map.setFilter('bm-seleccion-via', ['==', ['get', 'id'], id('red_vial')]);
     map.setFilter('bm-complemento-seleccion', ['==', ['get', 'id'], id('edificio_complemento')]);
     cityRef.current?.setSelected(id('edificio'));
-  }, [seleccion, ready]);
+  }, [seleccion, ready, ciudadLista]);
 
   // Cambia solo la pintura: conserva fuentes, cámara, filtros y selección.
   useEffect(() => {
@@ -280,27 +311,27 @@ export function Mapa({
     map.setLight(next.light!);
     map.setSky(next.sky!);
     if (container.current) container.current.dataset.theme = tema;
-  }, [tema, origen, ready]);
+  }, [tema, origen, ready, ciudadLista]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (map && ready && alturas) (map.getSource('bm-alturas') as GeoJSONSource).setData(alturas);
   }, [alturas, ready]);
 
-  // Huellas complementarias, sin las marcadas como inexistentes.
+  // Huellas complementarias: si la app las pasa ya leídas, se usan esas (si no, el mapa las lee
+  // en su worker al quedar quieto). Las marcadas como inexistentes se ocultan con un filtro.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !ready || !complemento) return;
-    const hidden = new Set(correcciones?.ocultos.edificio_complemento ?? []);
-    (map.getSource('bm-complemento') as GeoJSONSource).setData(
-      hidden.size
-        ? {
-            ...complemento,
-            features: complemento.features.filter((f) => !hidden.has(String(f.properties?.id))),
-          }
-        : complemento,
-    );
-  }, [complemento, correcciones, ready]);
+    if (map && ready && complemento)
+      (map.getSource('bm-complemento') as GeoJSONSource).setData(complemento);
+  }, [complemento, ready]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    const hidden = correcciones?.ocultos.edificio_complemento ?? [];
+    for (const layer of COMPLEMENTO)
+      if (map.getLayer(layer)) map.setFilter(layer, hidden.length ? notIn(hidden) : null);
+  }, [correcciones, ready]);
 
   // Correcciones locales: ocultar edificios y lugares de Overture, reubicar lugares y agregar
   // edificaciones. Solo cambian filtros y fuentes propias; las teselas no se tocan.
@@ -330,7 +361,7 @@ export function Mapa({
     );
     // La ciudad 3D se vuelve a armar sin los edificios marcados como inexistentes.
     cityRef.current?.setHidden(buildings);
-  }, [correcciones, ready]);
+  }, [correcciones, ready, ciudadLista]);
 
   // Las alturas simuladas se pueden ocultar sin ocultar las estimadas por satélite.
   useEffect(() => {
@@ -348,7 +379,7 @@ export function Mapa({
       visible,
       ['==', ['get', 'id'], seleccion?.tabla === 'edificio' ? seleccion.id : ''],
     ] as FilterSpecification);
-  }, [mostrarSimuladas, seleccion, correcciones, ready]);
+  }, [mostrarSimuladas, seleccion, correcciones, ready, ciudadLista]);
 
   // Vistas: 2D plano; 2.5D con inclinación fija y giro; 3D libre con inclinación (hasta 85°) y giro.
   useEffect(() => {
@@ -393,7 +424,7 @@ export function Mapa({
       map.setMinPitch(minPitch);
       map.setMaxPitch(maxPitch);
     });
-  }, [vista, mode3d, ciudad3d, ready]);
+  }, [vista, mode3d, ciudad3d, ready, ciudadLista]);
 
   return (
     <div

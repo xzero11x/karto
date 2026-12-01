@@ -1,9 +1,10 @@
-import { StrictMode, useEffect, useMemo, useState } from 'react';
+import { StrictMode, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import { Compass, Crosshair, Minus, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import {
   Bagis,
+  equipoLiviano,
   MAP_THEMES,
   THEME_NAMES,
   type MapTheme,
@@ -51,6 +52,17 @@ const traducir = (k: string, v: unknown) => {
   const t = valor(k, v);
   return TRADUCCION[String(v)] ?? t;
 };
+
+const SATELITE =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+// Con la foto satelital se apagan los rellenos del suelo y las sombras dibujadas.
+const SUELO = [
+  'bm-terreno', 'bm-cobertura', 'bm-veredas', 'bm-manzanas', 'bm-bermas', 'bm-equipamientos',
+  'bm-usos', 'bm-usos-borde', 'bm-manzanas-borde', 'bm-agua-area',
+];
+const HUELLAS = ['bm-edificios', 'bm-complemento', 'bm-agregados'];
+const SOMBRAS = ['bm-edificios-sombra', 'bm-arboles', 'bm-arboles-sombra'];
+const TENUE = 0.12;
 
 const sinTildes = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -185,6 +197,8 @@ function App() {
   const [modo3d, setModo3d] = useState<Modo3d>('clasico');
   const [seleccion, setSeleccion] = useState<Seleccion | null>(null);
   const [panel, setPanel] = useState(false);
+  const [satelite, setSatelite] = useState(true);
+  const liviano = useMemo(() => equipoLiviano(), []);
 
   // Marca del resultado de búsqueda, encima de todo.
   useEffect(() => {
@@ -215,6 +229,53 @@ function App() {
       mapa.off('styledata', agregar);
     };
   }, [mapa]);
+
+  // Foto satelital bajo calles y edificios: el suelo, los techos y los árboles reales.
+  const opacidades = useRef(new Map<string, unknown>());
+  useEffect(() => {
+    if (!mapa) return;
+    const aplicar = () => {
+      if (!mapa.getLayer('bm-vias-borde')) return;
+      if (!mapa.getSource('app-satelite')) {
+        mapa.addSource('app-satelite', {
+          type: 'raster',
+          tiles: [SATELITE],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics',
+        });
+        mapa.addLayer(
+          { id: 'app-satelite', type: 'raster', source: 'app-satelite', paint: { 'raster-fade-duration': 0 } },
+          'bm-vias-borde',
+        );
+      }
+      // Solo se toca lo que cambia: cada cambio vuelve a disparar styledata.
+      const ver = (capa: string, visible: boolean) => {
+        const v = visible ? 'visible' : 'none';
+        if (mapa.getLayer(capa) && (mapa.getLayoutProperty(capa, 'visibility') ?? 'visible') !== v)
+          mapa.setLayoutProperty(capa, 'visibility', v);
+      };
+      ver('app-satelite', satelite);
+      for (const capa of SUELO) ver(capa, !satelite);
+      for (const capa of SOMBRAS) ver(capa, !satelite && !(vista !== '2d' && modo3d === 'ciudad'));
+      // Huellas casi transparentes para ver el techo real, pero se pueden seguir tocando.
+      for (const capa of HUELLAS) {
+        if (!mapa.getLayer(capa)) continue;
+        const actual = mapa.getPaintProperty(capa, 'fill-opacity');
+        if (satelite && actual !== TENUE) {
+          opacidades.current.set(capa, actual);
+          mapa.setPaintProperty(capa, 'fill-opacity', TENUE);
+        } else if (!satelite && actual === TENUE && opacidades.current.has(capa)) {
+          mapa.setPaintProperty(capa, 'fill-opacity', opacidades.current.get(capa) as number);
+        }
+      }
+    };
+    aplicar();
+    mapa.on('styledata', aplicar);
+    return () => {
+      mapa.off('styledata', aplicar);
+    };
+  }, [mapa, satelite, tema, vista, modo3d]);
 
   const ciudadDetallada = modo3d === 'ciudad';
   return (
@@ -257,15 +318,23 @@ function App() {
               ))}
             </div>
             <label className="interruptor">
+              <input type="checkbox" checked={satelite} onChange={(ev) => setSatelite(ev.target.checked)} />
+              <span>Foto satelital, con el suelo y los techos reales</span>
+            </label>
+            <label className="interruptor">
               <input
                 type="checkbox"
                 checked={ciudadDetallada}
+                disabled={liviano}
                 onChange={(ev) => {
                   setModo3d(ev.target.checked ? 'ciudad' : 'clasico');
                   if (ev.target.checked && vista === '2d') setVista('3d');
                 }}
               />
-              <span>Ciudad detallada, con techos, árboles y tráfico</span>
+              <span>
+                Ciudad detallada, con techos, árboles y tráfico
+                {liviano && <small>Este equipo tiene poca memoria para dibujarla.</small>}
+              </span>
             </label>
           </section>
 

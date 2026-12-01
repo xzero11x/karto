@@ -1,9 +1,13 @@
-import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
+import type {
+  ExpressionSpecification,
+  LayerSpecification,
+  StyleSpecification,
+} from 'maplibre-gl';
 import { MAP_THEMES, type MapTheme } from './themes';
-import { ATTRIBUTION, GLYPHS_URL, TILES_URL, type Origen } from '../config';
+import { ATTRIBUTION, GLYPHS_URL, TILES_URL, dataUrl, type Origen } from '../config';
 import { roofColorExpression } from './ciudad/palette';
 
-// Estilo cartográfico de karto. Una sola fuente estructural: las PMTiles de
+// Estilo cartográfico de bagis. Una sola fuente estructural: las PMTiles de
 // Overture 2026-09-23.1 servidas junto a los demás datos del mapa. Sin estilos ni mapas base externos.
 export const SOURCE = 'overture';
 
@@ -251,7 +255,20 @@ const placeColor = (P: Colors): ExpressionSpecification => [
 ];
 
 /** Estilo completo del mapa; `origen` indica dónde están las teselas y las fuentes de la ciudad. */
-export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): StyleSpecification {
+/**
+ * Altura dibujada: Bagua es de casas bajas. Las alturas modeladas llegan a un piso (3,2 m) y las
+ * demás a dos pisos (6,5 m), aunque el dato diga más.
+ */
+const ALTURA_REAL: ExpressionSpecification = [
+  'min',
+  ['to-number', ['get', 'altura_m'], 3],
+  ['match', ['get', 'tipo'], 'simulada', 3.2, 6.5],
+];
+
+/** Berma de la Av. Héroes del Cenepa frente a la UGEL: ahí la avenida no lleva césped. */
+const SIN_BERMA: [number, number] = [-78.53134, -5.63878];
+
+function estiloBase(theme: MapTheme, origen?: Origen): StyleSpecification {
   const PALETTE = MAP_THEMES[theme].palette;
   const roadColor: ExpressionSpecification = [
     'match',
@@ -268,7 +285,7 @@ export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): Style
   return {
     version: 8,
     name: `BAGUA MASTER · Overture · ${MAP_THEMES[theme].label}`,
-    metadata: { 'karto:base': 'Overture Maps', 'karto:referencia-visual': MAP_THEMES[theme].label },
+    metadata: { 'bagis:base': 'Overture Maps', 'bagis:referencia-visual': MAP_THEMES[theme].label },
     // Luz fija al mapa: las caras conservan su sombreado al girar la vista.
     light: {
       anchor: 'map',
@@ -382,6 +399,7 @@ export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): Style
         type: 'fill',
         source: SOURCE,
         'source-layer': 'bermas',
+        filter: ['>', ['distance', { type: 'Point', coordinates: SIN_BERMA }], 20],
         minzoom: 14,
         paint: { 'fill-color': PALETTE.verde },
       },
@@ -716,7 +734,7 @@ export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): Style
         layout: { visibility: 'none' },
         paint: {
           'fill-extrusion-color': PALETTE.edificioGrande,
-          'fill-extrusion-height': ['get', 'altura_m'],
+          'fill-extrusion-height': ALTURA_REAL,
           'fill-extrusion-opacity': Math.min(0.85, PALETTE.opacidadVolumen),
         },
       },
@@ -741,7 +759,7 @@ export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): Style
         minzoom: 15,
         layout: { visibility: 'none' },
         paint: {
-          'fill-extrusion-height': ['get', 'altura_m'],
+          'fill-extrusion-height': ALTURA_REAL,
           'fill-extrusion-base': 0,
           'fill-extrusion-color': [
             'case',
@@ -773,7 +791,7 @@ export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): Style
         filter: ['==', ['get', 'id'], ''],
         layout: { visibility: 'none' },
         paint: {
-          'fill-extrusion-height': ['get', 'altura_m'],
+          'fill-extrusion-height': ALTURA_REAL,
           'fill-extrusion-color': PALETTE.seleccion,
           'fill-extrusion-opacity': 0.95,
         },
@@ -787,7 +805,7 @@ export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): Style
         minzoom: 15,
         layout: { visibility: 'none' },
         paint: {
-          'fill-extrusion-height': ['get', 'altura_m'],
+          'fill-extrusion-height': ALTURA_REAL,
           'fill-extrusion-base': 0,
           'fill-extrusion-color': [
             'case',
@@ -818,7 +836,7 @@ export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): Style
         minzoom: 15,
         layout: { visibility: 'none' },
         paint: {
-          'fill-extrusion-height': ['get', 'altura_m'],
+          'fill-extrusion-height': ALTURA_REAL,
           'fill-extrusion-base': 0,
           'fill-extrusion-color': PALETTE.simulada,
           'fill-extrusion-vertical-gradient': true,
@@ -1077,3 +1095,53 @@ export const SELECTABLE_LAYERS: {
   { layer: 'bm-manzanas', tabla: 'manzana' },
   { layer: 'bm-terreno', tabla: 'terreno' },
 ];
+
+/** Fuente de teselas con las capas «alturas» y «complemento» (si la ciudad las trae). */
+export const EXTRA = 'bm-extra';
+
+/** Estilo completo del mapa para un tema. Todas las líneas doblan y terminan en curva, sin puntas. */
+export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): StyleSpecification {
+  const style = estiloBase(theme, origen);
+  // Alturas y huellas complementarias en teselas: el mapa pide solo las de la zona a la vista.
+  const extra = origen?.ciudad.teselasExtra;
+  const capaExtra: Record<string, string> = { 'bm-alturas': 'alturas', 'bm-complemento': 'complemento' };
+  const sueltas = origen?.ciudad.teselas;
+  if (sueltas)
+    style.sources[SOURCE] = {
+      type: 'vector',
+      tiles: [
+        `${dataUrl(`${origen.ciudad.id}/${sueltas.carpeta}`, origen.datos)}/{z}/{x}/{y}.bin?v=${origen.ciudad.revisionTeselas ?? ''}`,
+      ],
+      minzoom: sueltas.minzoom,
+      maxzoom: sueltas.maxzoom,
+      attribution: ATTRIBUTION(origen),
+    };
+  if (extra) {
+    // Una sola fuente con las dos capas: cada tesela se descarga y se lee una vez.
+    const atribucion = Object.keys(capaExtra)
+      .map((id) => (style.sources[id] as { attribution?: string }).attribution)
+      .filter(Boolean)
+      .join(' · ');
+    for (const id of Object.keys(capaExtra)) delete style.sources[id];
+    style.sources[EXTRA] = {
+      type: 'vector',
+      tiles: [
+        `${dataUrl(`${origen.ciudad.id}/${extra}`, origen.datos)}/{z}/{x}/{y}.bin?v=${origen.ciudad.revisionTeselas ?? ''}`,
+      ],
+      minzoom: 15,
+      maxzoom: 16,
+      ...(atribucion ? { attribution: atribucion } : {}),
+    };
+  }
+  return {
+    ...style,
+    layers: style.layers.map((layer) => {
+      let l = layer;
+      if (extra && 'source' in l && typeof l.source === 'string' && capaExtra[l.source])
+        l = { ...l, source: EXTRA, 'source-layer': capaExtra[l.source] } as LayerSpecification;
+      return l.type === 'line'
+        ? { ...l, layout: { ...l.layout, 'line-join': 'round', 'line-cap': 'round' } }
+        : l;
+    }),
+  };
+}

@@ -51,7 +51,24 @@ export interface Ciudad {
   /** HTML de atribución que se muestra en el mapa. */
   atribucion: string;
   /** Capa de alturas 2.5D/3D: fuente principal y atribución. */
-  alturas?: { fuente: string; atribucion: string };
+  alturas?: {
+    fuente: string;
+    atribucion: string;
+    /** Cuántas alturas hay de cada tipo (lo escribe herramientas/teselas-extra.mjs). */
+    conteo?: { estimada: number; simulada: number };
+  };
+  /**
+   * Carpeta con alturas y huellas complementarias cortadas en teselas vectoriales
+   * ({z}/{x}/{y}.pbf, capas «alturas» y «complemento»). Si falta, se leen los GeoJSON enteros.
+   */
+  teselasExtra?: string;
+  /**
+   * Teselas de la ciudad como archivos sueltos {z}/{x}/{y}.bin (gzip) en esta carpeta. Cloudflare
+   * los guarda cerca del visitante; un PMTiles se lee por rangos y va siempre al servidor.
+   */
+  teselas?: { carpeta: string; minzoom: number; maxzoom: number };
+  /** Archivo del paquete de la ciudad 3D (ciudad3d.bin comprimido, o ciudad3d.json). */
+  ciudad3dArchivo?: string;
   /** Huellas complementarias de otras fuentes abiertas. */
   complemento?: { atribucion: string };
   /**

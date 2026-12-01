@@ -1,4 +1,4 @@
-# karto
+# bagis
 
 Mapa urbano para React, hecho con MapLibre y teselas propias (PMTiles) de Overture Maps. Incluye
 seis temas, vistas 2D, 2.5D y 3D libre con transiciones de cámara, alturas de edificios,
@@ -12,42 +12,42 @@ Cada ciudad es una carpeta de datos. La primera es **Bagua** (Amazonas, Perú).
 Se instala directo desde GitHub, con una versión fija:
 
 ```sh
-npm install maplibre-gl@^6.14 github:xzero11x/karto#v1.0.0
+npm install maplibre-gl@^6.14 ../bagis
 ```
 
-En `vite.config.ts`, el plugin publica los datos y el worker de MapLibre en `/karto/`, tanto en
+En `vite.config.ts`, el plugin publica los datos y el worker de MapLibre en `/bagis/`, tanto en
 desarrollo como al compilar:
 
 ```ts
-import { karto } from 'karto/vite';
+import { bagis } from 'bagis/vite';
 
 export default defineConfig({
-  plugins: [react(), karto()], // karto({ ciudades: ['bagua'] }) para copiar solo algunas
+  plugins: [react(), bagis()], // bagis({ ciudades: ['bagua'] }) para copiar solo algunas
 });
 ```
 
 En la aplicación:
 
 ```tsx
-import { Karto } from 'karto';
-import 'karto/estilos.css';
+import { Bagis } from 'bagis';
+import 'bagis/estilos.css';
 
 <div style={{ height: 600 }}>
-  <Karto ciudad="bagua" temaInicial="positron" onSeleccion={(s) => console.log(s)} />
+  <Bagis ciudad="bagua" temaInicial="positron" onSeleccion={(s) => console.log(s)} />
 </div>;
 ```
 
 El mapa ocupa todo su contenedor. Sin Vite, copia los datos a la carpeta pública con
-`npx karto-datos public/karto` y sírvelos en `/karto/` (el servidor debe admitir rangos HTTP).
+`npx bagis-datos public/bagis` y sírvelos en `/bagis/` (el servidor debe admitir rangos HTTP).
 
-Para actualizar a otra versión: `npm install github:xzero11x/karto#v1.1.0`.
+Para actualizar a otra versión: volver a instalar desde la carpeta de bagis.
 
-### Props de `<Karto />`
+### Props de `<Bagis />`
 
 | Prop                                    | Para qué                                                                                       |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `ciudad`                                | Carpeta de datos de la ciudad (por defecto `bagua`)                                            |
-| `datos`                                 | URL base de los datos (por defecto `/karto/`)                                                  |
+| `datos`                                 | URL base de los datos (por defecto `/bagis/`)                                                  |
 | `temaInicial` · `tema` + `onTema`       | Tema: `positron`, `bagua` (a color), `bright`, `liberty`, `dark`, `fjord`, `mono`              |
 | `vistaInicial` · `vista` + `onVista`    | Vista: `2d`, `2.5d`, `3d`                                                                      |
 | `modo3dInicial` · `modo3d` + `onModo3d` | Edificios en 2.5D/3D: `clasico` (volúmenes simples, por defecto) o `ciudad` (ciudad detallada) |
@@ -76,13 +76,13 @@ npm run build      # compila la librería en dist/
 
 | Ruta                     | Qué es                                                                             |
 | ------------------------ | ---------------------------------------------------------------------------------- |
-| `src/karto.tsx`          | Componente completo: mapa, controles, temas, alturas y ficha                       |
+| `src/bagis.tsx`          | Componente completo: mapa, controles, temas, alturas y ficha                       |
 | `src/mapa/style.ts`      | Estilo: capas, anchuras de vías, edificios 2D/3D, rótulos                          |
 | `src/mapa/themes.ts`     | Paletas de los seis temas                                                          |
 | `src/mapa/mapa.tsx`      | Visor MapLibre: vistas, cámara, selección, alturas y correcciones                  |
 | `src/componentes/`       | Controles, selector de tema y ficha                                                |
-| `src/estilos.css`        | Estilos, todos bajo `.karto` (variables `--karto-*`)                               |
-| `vite.mjs`, `bin/`       | Plugin de Vite y comando `karto-datos`                                             |
+| `src/estilos.css`        | Estilos, todos bajo `.bagis` (variables `--bagis-*`)                               |
+| `vite.mjs`, `bin/`       | Plugin de Vite y comando `bagis-datos`                                             |
 | `datos/fuentes/`         | Tipografía Noto Sans, común a todas las ciudades                                   |
 | `datos/<ciudad>/`        | `ciudad.json`, `teselas.pmtiles`, alturas, complemento, correcciones               |
 | `datos-fuente/<ciudad>/` | Capas de origen de las teselas (GeoJSON por líneas)                                |
@@ -107,7 +107,7 @@ git push --follow-tags
    ver abajo).
 3. Crea `datos/<ciudad>/ciudad.json` (copia el de Bagua y cambia centro, límites, zoom y
    atribución). Alturas, complemento y correcciones son opcionales.
-4. Úsala con `<Karto ciudad="<ciudad>" />`.
+4. Úsala con `<Bagis ciudad="<ciudad>" />`.
 
 ### Ciudad 3D detallada
 
@@ -155,3 +155,16 @@ para que los navegadores no usen una copia anterior.
 - Tipografía Noto Sans (SIL Open Font License, `datos/fuentes/OFL.txt`).
 
 Las atribuciones se muestran en el mapa y deben mantenerse visibles.
+
+## Web de BAGIS (raser.pe/bagis)
+
+`app/` es la interfaz propia: panel con buscador de calles y lugares, ficha del elemento tocado,
+vistas 2D / 2.5D / 3D, ciudad detallada y estilos del mapa.
+
+```sh
+npm run app         # desarrollo en http://127.0.0.1:5181
+npm run app:build   # compila en dist-app/ (índice del buscador + datos de Bagua)
+```
+
+En el servidor, `dist-app/` se copia en `/opt/bagis/publico`, que sirve el contenedor `bagis-web`
+(nginx, red cumple_default). raser-web lo publica con `/opt/raser-soft/rutas/bagis.conf`.

@@ -1,16 +1,16 @@
 {
-  "name": "karto",
+  "name": "bagis",
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Mapa urbano para React con MapLibre y PMTiles: temas, vistas 2D, 2.5D y 3D, alturas de edificios. Primera ciudad: Bagua (Perú).",
+  "description": "BAGIS: mapa urbano de Bagua con MapLibre y PMTiles, en 2D, 2.5D y 3D.",
   "license": "UNLICENSED",
   "exports": {
     ".": {
       "types": "./dist/tipos/index.d.ts",
-      "import": "./dist/karto.js"
+      "import": "./dist/bagis.js"
     },
-    "./estilos.css": "./dist/karto.css",
+    "./estilos.css": "./dist/bagis.css",
     "./vite": {
       "types": "./vite.d.mts",
       "import": "./vite.mjs"
@@ -19,7 +19,7 @@
   },
   "types": "./dist/tipos/index.d.ts",
   "bin": {
-    "karto-datos": "./bin/karto-datos.mjs"
+    "bagis-datos": "./bin/bagis-datos.mjs"
   },
   "files": [
     "dist",
@@ -29,7 +29,7 @@
     "bin"
   ],
   "sideEffects": [
-    "*.css"
+    "**/*.css"
   ],
   "engines": {
     "node": ">=22"
@@ -41,7 +41,9 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "version": "npm run build && git add dist",
-    "teselas": "python herramientas/generar_teselas.py"
+    "teselas": "python herramientas/generar_teselas.py",
+    "app": "node herramientas/indice-busqueda.mjs && vite --config vite.app.config.ts",
+    "app:build": "node herramientas/indice-busqueda.mjs && vite build --config vite.app.config.ts"
   },
   "peerDependencies": {
     "maplibre-gl": "^6.14.0",
@@ -61,12 +63,14 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.2",
+    "geojson-vt": "^4.0.3",
     "maplibre-gl": "6.14.0",
     "prettier": "3.9.10",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "typescript": "5.9.3",
     "vite": "8.3.4",
-    "vitest": "5.0.4"
+    "vitest": "5.0.4",
+    "vt-pbf": "^3.1.3"
   }
 }

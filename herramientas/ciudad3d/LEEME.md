@@ -1,6 +1,6 @@
 # Ciudad 3D: paquete `ciudad3d.json`
 
-El paquete de la ciudad 3D se genera **solo con archivos de karto**, desde la base corregida
+El paquete de la ciudad 3D se genera **solo con archivos de bagis**, desde la base corregida
 (`herramientas/base`). No necesita base de datos.
 
 ```sh
@@ -30,8 +30,8 @@ imagen Docker de alturas:
 ```sh
 docker compose -f compose.yaml -f infrastructure/compose.heights.yaml run --rm \
   -e BAGUA_HEIGHTS_DIRECT_DB=1 \
-  -v "$KARTO/herramientas/ciudad3d/arboles.py:/app/k/bm/arboles.py:ro" \
-  -v "$KARTO/datos-fuente/bagua:/app/data/bagua-master/ciudad" \
+  -v "$BAGIS/herramientas/ciudad3d/arboles.py:/app/k/bm/arboles.py:ro" \
+  -v "$BAGIS/datos-fuente/bagua:/app/data/bagua-master/ciudad" \
   heights python k/bm/arboles.py
 ```
 

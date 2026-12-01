@@ -1,6 +1,6 @@
-"""Paquete de la ciudad 3D (datos/<ciudad>/ciudad3d.json) desde la base corregida de karto.
+"""Paquete de la ciudad 3D (datos/<ciudad>/ciudad3d.json) desde la base corregida de bagis.
 
-Lee solo archivos de karto (datos-fuente/<ciudad>/ y datos/<ciudad>/): edificios divididos por lote,
+Lee solo archivos de bagis (datos-fuente/<ciudad>/ y datos/<ciudad>/): edificios divididos por lote,
 huellas complementarias, red vial con calzada y fachadas, usos del suelo, equipamientos de OSM,
 agua, lugares y árboles. No necesita base de datos. Coordenadas enteras en decímetros, locales al
 `centro` de ciudad.json (Mercator web, igual que el visor).
@@ -241,7 +241,7 @@ paquete = {
     'suelo': {'areas': areas, 'especiales': especiales, 'puntos': puntos, 'agua': agua, 'rios': rios,
               'piscinas': piscinas},
     'fuentes': {
-        'base': 'Base corregida de karto (herramientas/base): calles de OpenStreetMap con calzada y '
+        'base': 'Base corregida de bagis (herramientas/base): calles de OpenStreetMap con calzada y '
                 'veredas medidas sobre las fachadas, manzanas, edificios de Google Open Buildings, '
                 'Microsoft y OSM divididos por lote.',
         'arboles': arb.get('fuente'),

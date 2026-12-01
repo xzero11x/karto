@@ -7,6 +7,10 @@ export async function loadMapRuntime(workerUrl: string) {
   const [maplibre, pmtiles] = await Promise.all([import('maplibre-gl'), import('pmtiles')]);
   if (!workerSet) {
     maplibre.setWorkerUrl(workerUrl);
+    // MapLibre usa un solo worker fuera de Safari: todas las teselas se procesan en fila. Con 2 o
+    // 3 se reparten y el mapa aparece antes y responde mejor al moverse.
+    const nucleos = typeof navigator === 'undefined' ? 4 : navigator.hardwareConcurrency || 4;
+    maplibre.setWorkerCount(Math.min(3, Math.max(2, Math.floor(nucleos / 2))));
     workerSet = true;
   }
   if (!pmtilesRegistered) {

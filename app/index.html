@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="BAGIS, el mapa urbano de Bagua: calles, edificios y lugares en 2D y 3D." />
+    <meta name="theme-color" content="#f3f2ec" />
+    <title>BAGIS, mapa urbano de Bagua</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="./icono-192.png" />
+    <link rel="apple-touch-icon" href="./icono-180.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta property="og:title" content="BAGIS, mapa urbano de Bagua" />
+    <meta property="og:description" content="Calles, edificios y lugares de Bagua en 2D y 3D." />
+    <meta property="og:image" content="https://raser.pe/bagis/portada.webp" />
+    <link rel="preload" as="image" href="./portada-movil.webp" media="(max-width: 760px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="./portada.webp" media="(min-width: 761px)" fetchpriority="high" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>BAGIS necesita JavaScript para dibujar el mapa de Bagua.</noscript>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

@@ -75,14 +75,14 @@ describe('ciudad 3D: armado de mallas', () => {
 });
 
 describe('ciudad 3D: datos del censo 2017 y red eléctrica', () => {
-  it('reparto de techos: 67,6 % ondulados, 29,3 % concreto', () => {
+  it('reparto de techos: 74 % calamina o fibrocemento, 12,5 % concreto', () => {
     const count = (set: Set<number>) => ROOF_BY_BUCKET.filter((r) => set.has(r)).length;
     expect(ROOF_BY_BUCKET.length).toBe(256);
-    expect(count(CORRUGATED) / 256).toBeCloseTo(0.676, 2);
-    expect(count(SLAB) / 256).toBeCloseTo(0.293, 2);
+    expect(count(CORRUGATED) / 256).toBeCloseTo(0.742, 2);
+    expect(count(SLAB) / 256).toBeCloseTo(0.125, 2);
   });
 
-  it('paredes cerca del censo y solo una o dos plantas en adobe', () => {
+  it('casas de tierra y quincha como en Bagua, y solo una o dos plantas en adobe', () => {
     const ids = Array.from({ length: 4000 }, (_, i) =>
       ((i * 2654435761) >>> 0).toString(16).padStart(8, '0'),
     );
@@ -120,11 +120,12 @@ describe('ciudad 3D: datos del censo 2017 y red eléctrica', () => {
       if (flags & FLAG.earth) expect(b.vertices[i + 10]).toBeLessThanOrEqual(2);
     }
     const share = (k: number) => (materials.get(k) ?? 0) / seen.size;
-    expect(share(1)).toBeGreaterThan(0.44);
-    expect(share(1)).toBeLessThan(0.55);
-    expect(share(3)).toBeGreaterThan(0.4);
-    expect(share(3)).toBeLessThan(0.5);
-    expect(share(5)).toBeLessThan(0.07);
+    expect(share(1)).toBeGreaterThan(0.27);
+    expect(share(1)).toBeLessThan(0.37);
+    expect(share(3)).toBeGreaterThan(0.44);
+    expect(share(3)).toBeLessThan(0.55);
+    expect(share(5)).toBeGreaterThan(0.1);
+    expect(share(5)).toBeLessThan(0.18);
   });
 
   it('postes a lo largo de la calle, fuera de las casas, con cables', () => {

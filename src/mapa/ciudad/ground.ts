@@ -1178,6 +1178,8 @@ export function buildGround(data: CityBundleData) {
   // palmeras y arbustos podados, como en el centro de Bagua.
   {
     const berm = roads.filter((road) => road.berma && road.paved);
+    // Tramo de la Av. Héroes del Cenepa frente a la UGEL: unos 39 m al este y 40 m al norte de la plaza.
+    const sinBerma: P = [plaza[0] + 38.5, plaza[1] + 39.8];
     const covered = new Map<number, P[]>();
     for (const A of berm) {
       const L = length(A.l);
@@ -1186,6 +1188,17 @@ export function buildGround(data: CityBundleData) {
         if (run.length >= 2) {
           const mid = line(run.map((x) => x.p));
           const w = run.reduce((t, x) => t + x.w, 0) / run.length;
+          // Frente a la UGEL y la municipalidad la avenida no tiene berma: una sola calzada.
+          const centro = pointAt(mid, length(mid) / 2).p;
+          if (Math.hypot(centro[0] - sinBerma[0], centro[1] - sinBerma[1]) < 55) {
+            band(flat, mid, -w / 2 - 0.2, w / 2 + 0.2, Z.asphalt, SURFACE.asphalt, (s, o) => [
+              s,
+              o,
+              0,
+            ]);
+            run = [];
+            return;
+          }
           band(flat, mid, -w / 2, w / 2, Z.curb - 0.02, SURFACE.grass, (s, o) => [
             s,
             Math.abs(o),

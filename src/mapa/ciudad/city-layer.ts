@@ -312,12 +312,13 @@ export class CityLayer implements CustomLayerInterface {
   private loaded = false;
   private stats: Partial<CityStats> & { palmas?: number } = {};
   private animTimer = 0;
+  private low = false;
   onStats?: (stats: CityStats) => void;
   onError?: (message: string) => void;
 
   constructor(origin: readonly [number, number]) {
     setOrigin(origin);
-    // Worker embebido: funciona igual al instalar karto como dependencia.
+    // Worker embebido: funciona igual al instalar bagis como dependencia.
     this.worker = new CityWorker();
     this.worker.onmessage = (event: MessageEvent) => {
       try {
@@ -710,6 +711,14 @@ export class CityLayer implements CustomLayerInterface {
     this.selected = this.index.get(id) ?? -1;
     this.map?.triggerRepaint();
   }
+  /** Calidad baja: sin sombras proyectadas ni peatones. */
+  setLow(low: boolean) {
+    if (this.low === low) return;
+    this.low = low;
+    this.shadowReady = false;
+    this.map?.triggerRepaint();
+  }
+
   setHideSimulated(hide: boolean) {
     this.hideSimulated = hide;
     this.map?.triggerRepaint();
@@ -748,6 +757,10 @@ export class CityLayer implements CustomLayerInterface {
     this.init(gl);
     this.flush(gl);
     if (!this.shadow || !this.building?.count) return;
+    if (this.low) {
+      this.shadowReady = false;
+      return;
+    }
     const zoom = this.map.getZoom();
     if (zoom < 14.8) {
       this.shadowReady = false;
@@ -901,7 +914,7 @@ export class CityLayer implements CustomLayerInterface {
     meshProgram.f('u_time', time);
     if (main) meshProgram.v3('u_palette', VEHICLE_COLORS.flatMap(rgb));
     const vehicles = main && zoom >= 15 ? ['mototaxi', 'moto', 'auto'] : [];
-    const people = main && zoom >= 16.3 ? ['person'] : [];
+    const people = main && zoom >= 16.3 && !this.low ? ['person'] : [];
     const poles = zoom >= 15.5 ? ['pole', 'lamp', 'trafo'] : [];
     for (const name of ['tank', 'rebar', 'works', ...poles, ...vehicles, ...people]) {
       const mesh = this.meshes[name]!;
@@ -981,7 +994,7 @@ export class CityLayer implements CustomLayerInterface {
         this.setInstances(name, this.traffic!.buffers[i]!);
       });
     }
-    if (this.crowd && zoom >= 16.3) {
+    if (this.crowd && zoom >= 16.3 && !this.low) {
       const center = this.map.getCenter();
       this.crowd.follow(...toLocal(center.lng, center.lat));
       this.crowd.update(dt);
@@ -1014,8 +1027,9 @@ export class CityLayer implements CustomLayerInterface {
 
     if (this.pending.length) this.runPicks(gl, matrix);
 
-    // Animación (tráfico y viento) a ~30 fps mientras la ciudad esté a la vista.
-    const animating = (this.traffic && zoom >= 15) || now - this.riseStart < 1300;
+    // Solo se anima la subida de los edificios. El tráfico avanza en los cuadros que ya se dibujan
+    // al mover el mapa: quieto, el mapa no vuelve a dibujarse y no gasta GPU ni batería.
+    const animating = now - this.riseStart < 1300;
     if (animating && !document.hidden) {
       window.clearTimeout(this.animTimer);
       this.animTimer = window.setTimeout(() => this.map?.triggerRepaint(), 33);

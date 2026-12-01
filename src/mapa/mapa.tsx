@@ -345,7 +345,7 @@ export function Mapa({
           setCiudadLista(true);
         }
         cityRef.current.load(
-          dataUrl(`${origen.ciudad.id}/${origen.ciudad.ciudad3dArchivo ?? 'ciudad3d.json'}`, origen.datos),
+          `${dataUrl(`${origen.ciudad.id}/${origen.ciudad.ciudad3dArchivo ?? 'ciudad3d.json'}`, origen.datos)}?v=${origen.ciudad.revisionTeselas ?? ''}`,
         );
       })
       .catch(() => callbacks.current.onCiudad?.({ estado: 'error' }));

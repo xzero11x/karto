@@ -2344,7 +2344,7 @@ function Oe(e = "positron", t) {
 		for (let e of Object.keys(i)) delete n.sources[e];
 		n.sources[De] = {
 			type: "vector",
-			tiles: [`${P(`${t.ciudad.id}/${r}`, t.datos)}/{z}/{x}/{y}.bin`],
+			tiles: [`${P(`${t.ciudad.id}/${r}`, t.datos)}/{z}/{x}/{y}.bin?v=${t.ciudad.revisionTeselas ?? ""}`],
 			minzoom: 15,
 			maxzoom: 16,
 			...e ? { attribution: e } : {}
@@ -2564,7 +2564,7 @@ function He({ origen: e, seleccion: t, vista: n, tema: r, modo3d: c, alturas: l,
 						stats: e
 					}), n.onError = () => C.current.onCiudad?.({ estado: "error" }), t.addLayer(n, "bm-complemento-seleccion"), t.setLayoutProperty(Ne, "visibility", "none"), b.current && n.setLow(!0), y.current = n, ne(!0);
 				}
-				y.current.load(P(`${e.ciudad.id}/${e.ciudad.ciudad3dArchivo ?? "ciudad3d.json"}`, e.datos));
+				y.current.load(`${P(`${e.ciudad.id}/${e.ciudad.ciudad3dArchivo ?? "ciudad3d.json"}`, e.datos)}?v=${e.ciudad.revisionTeselas ?? ""}`);
 			}
 		}).catch(() => C.current.onCiudad?.({ estado: "error" })), () => {
 			n = !1;

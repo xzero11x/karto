@@ -1125,7 +1125,9 @@ export function buildStyle(theme: MapTheme = 'positron', origen?: Origen): Style
     for (const id of Object.keys(capaExtra)) delete style.sources[id];
     style.sources[EXTRA] = {
       type: 'vector',
-      tiles: [`${dataUrl(`${origen.ciudad.id}/${extra}`, origen.datos)}/{z}/{x}/{y}.bin`],
+      tiles: [
+        `${dataUrl(`${origen.ciudad.id}/${extra}`, origen.datos)}/{z}/{x}/{y}.bin?v=${origen.ciudad.revisionTeselas ?? ''}`,
+      ],
       minzoom: 15,
       maxzoom: 16,
       ...(atribucion ? { attribution: atribucion } : {}),

@@ -15,7 +15,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const DATOS = fileURLToPath(new URL('./datos', import.meta.url));
-const WORKER = 'maplibre-gl-worker.mjs';
+// Extensión .js: Cloudflare guarda los .js en su caché cercana (los .mjs no).
+const WORKER = 'maplibre-gl-worker.js';
 const TIPOS = {
   '.pmtiles': 'application/octet-stream',
   '.pbf': 'application/x-protobuf',
@@ -24,6 +25,7 @@ const TIPOS = {
   '.json': 'application/json',
   '.geojson': 'application/geo+json',
   '.mjs': 'text/javascript',
+  '.js': 'text/javascript',
   '.txt': 'text/plain; charset=utf-8',
 };
 
@@ -31,7 +33,7 @@ const TIPOS = {
 export function rutaWorker(root = process.cwd()) {
   for (const desde of [path.join(root, 'package.json'), fileURLToPath(import.meta.url)]) {
     try {
-      return createRequire(desde).resolve(`maplibre-gl/dist/${WORKER}`);
+      return createRequire(desde).resolve(`maplibre-gl/dist/maplibre-gl-worker.mjs`);
     } catch {
       // se intenta con el siguiente
     }

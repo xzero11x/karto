@@ -1,7 +1,7 @@
 // Configuración de bagis. Los datos se sirven como archivos estáticos bajo una URL base
 // (por defecto /bagis/, la publica el plugin `bagis/vite`):
 //
-//   /bagis/maplibre-gl-worker.mjs   worker de MapLibre (versión instalada)
+//   /bagis/maplibre-gl-worker.js    worker de MapLibre (versión instalada)
 //   /bagis/fuentes/…                tipografías compartidas por todas las ciudades
 //   /bagis/<ciudad>/ciudad.json     centro, límites, zoom y atribución de la ciudad
 //   /bagis/<ciudad>/teselas.pmtiles alturas.geojson, complemento.geojson, correcciones.json
@@ -31,7 +31,7 @@ export const TILES_URL = (o?: Origen) =>
 /** Tipografías del mapa: .bin comprimido con gzip si la ciudad trae teselas sueltas, si no .pbf. */
 export const GLYPHS_URL = (o?: Origen) =>
   `${dataUrl('fuentes', o?.datos)}/{fontstack}/{range}.${o?.ciudad.teselas ? 'bin' : 'pbf'}`;
-export const WORKER_URL = (datos?: string) => dataUrl('maplibre-gl-worker.mjs', datos);
+export const WORKER_URL = (datos?: string) => dataUrl('maplibre-gl-worker.js', datos);
 export const ATTRIBUTION = (o?: Origen) =>
   o?.ciudad.atribucion ??
   '© <a href="https://overturemaps.org" target="_blank" rel="noreferrer">Overture Maps Foundation</a> · © OpenStreetMap (ODbL)';

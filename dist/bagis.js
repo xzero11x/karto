@@ -763,7 +763,7 @@ function P(e, t = ie) {
 	let n = t.endsWith("/") ? t : `${t}/`;
 	return new URL(`${n}${e}`, window.location.href).toString();
 }
-var oe = (e) => e ? `pmtiles://${P(`${e.ciudad.id}/teselas.pmtiles`, e.datos)}?v=${e.ciudad.revisionTeselas}` : `pmtiles://${P(`${ae}/teselas.pmtiles`)}`, se = (e) => `${P("fuentes", e?.datos)}/{fontstack}/{range}.${e?.ciudad.teselas ? "bin" : "pbf"}`, F = (e) => P("maplibre-gl-worker.mjs", e), ce = (e) => e?.ciudad.atribucion ?? "© <a href=\"https://overturemaps.org\" target=\"_blank\" rel=\"noreferrer\">Overture Maps Foundation</a> · © OpenStreetMap (ODbL)", I = /* @__PURE__ */ new Map();
+var oe = (e) => e ? `pmtiles://${P(`${e.ciudad.id}/teselas.pmtiles`, e.datos)}?v=${e.ciudad.revisionTeselas}` : `pmtiles://${P(`${ae}/teselas.pmtiles`)}`, se = (e) => `${P("fuentes", e?.datos)}/{fontstack}/{range}.${e?.ciudad.teselas ? "bin" : "pbf"}`, F = (e) => P("maplibre-gl-worker.js", e), ce = (e) => e?.ciudad.atribucion ?? "© <a href=\"https://overturemaps.org\" target=\"_blank\" rel=\"noreferrer\">Overture Maps Foundation</a> · © OpenStreetMap (ODbL)", I = /* @__PURE__ */ new Map();
 function le(e) {
 	return I.has(e) || I.set(e, fetch(e).then((t) => {
 		if (!t.ok) throw Error(`No se pudo leer ${e}`);

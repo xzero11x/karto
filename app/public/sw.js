@@ -7,7 +7,7 @@
 //   tipografías y fotos de Esri    del equipo; con tope de fotos para no llenar el celular
 //   worker de MapLibre             la copia al instante y se renueva por detrás
 //   página y JSON pequeños         de la red, y del equipo si no hay conexión
-const VERSION = 'bagis-v1';
+const VERSION = 'bagis-v2';
 const CODIGO = `${VERSION}-codigo`;
 const DATOS = `${VERSION}-datos`;
 const FOTOS = `${VERSION}-fotos`;
@@ -34,15 +34,18 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** Solo respuestas completas: una respuesta parcial (206) no se puede guardar. */
+const guardable = (r) => r.status === 200 || r.type === 'opaque';
+
 /** Del equipo si está; si no, de la red y se guarda. */
 async function primeroEquipo(request, nombre, tope) {
   const cache = await caches.open(nombre);
   const guardada = await cache.match(request);
   if (guardada) return guardada;
   const respuesta = await fetch(request);
-  if (respuesta.ok || respuesta.type === 'opaque') {
-    await cache.put(request, respuesta.clone());
-    if (tope) recortar(cache, tope);
+  if (guardable(respuesta)) {
+    // Guardar nunca debe romper la respuesta: si falla, el mapa igual recibe su archivo.
+    cache.put(request, respuesta.clone()).then(() => tope && recortar(cache, tope), () => {});
   }
   return respuesta;
 }
@@ -52,7 +55,7 @@ async function primeroRed(request, nombre) {
   const cache = await caches.open(nombre);
   try {
     const respuesta = await fetch(request);
-    if (respuesta.ok) await cache.put(request, respuesta.clone());
+    if (guardable(respuesta)) cache.put(request, respuesta.clone()).catch(() => {});
     return respuesta;
   } catch (error) {
     const guardada = await cache.match(request);
@@ -66,7 +69,7 @@ async function copiaYRenueva(event, request, nombre) {
   const cache = await caches.open(nombre);
   const guardada = await cache.match(request);
   const nueva = fetch(request).then((r) => {
-    if (r.ok) cache.put(request, r.clone());
+    if (guardable(r)) cache.put(request, r.clone()).catch(() => {});
     return r;
   });
   if (guardada) {
@@ -84,7 +87,8 @@ async function recortar(cache, tope) {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
+  // Pedidos por partes (Range, como los de un PMTiles) van directo a la red, sin tocarlos.
+  if (request.method !== 'GET' || request.headers.has('range')) return;
   const url = new URL(request.url);
 
   if (url.hostname === 'server.arcgisonline.com')
@@ -100,7 +104,9 @@ self.addEventListener('fetch', (event) => {
     return event.respondWith(primeroEquipo(request, DATOS));
   if (/\.(webp|png|svg)$/.test(ruta)) return event.respondWith(primeroEquipo(request, CODIGO));
   // Worker de MapLibre (sin hash en el nombre): se usa la copia y se renueva por detrás.
-  if (ruta.endsWith('.mjs')) return event.respondWith(copiaYRenueva(event, request, CODIGO));
+  if (ruta.endsWith('maplibre-gl-worker.js')) return event.respondWith(copiaYRenueva(event, request, CODIGO));
   // Página, ciudad.json, correcciones y buscador: siempre lo último, con copia para sin conexión.
-  event.respondWith(primeroRed(request, PAGINA));
+  // Todo lo demás pasa sin tocar.
+  if (request.mode === 'navigate' || ruta.endsWith('.json') || ruta.endsWith('.webmanifest'))
+    event.respondWith(primeroRed(request, PAGINA));
 });
